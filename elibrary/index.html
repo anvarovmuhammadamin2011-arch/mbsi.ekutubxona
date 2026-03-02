@@ -1,0 +1,2636 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MBSI · elibrary</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════
+   MBSI ELIBRARY — Luxury Editorial Design System
+══════════════════════════════════════════════════ */
+
+:root {
+  --dur: .3s;
+  --ease: cubic-bezier(.16,1,.3,1);
+}
+
+[data-theme="dark"] {
+  --bg:         #05070a;
+  --bg2:        #080b10;
+  --surf:       #0c1118;
+  --surf2:      #111820;
+  --surf3:      #17202c;
+  --glass:      rgba(8,11,16,0.92);
+  --border:     rgba(255,255,255,0.055);
+  --border2:    rgba(255,255,255,0.1);
+  --borderG:    rgba(197,148,62,0.22);
+  --gold:       #c5943e;
+  --gold2:      #e2ad68;
+  --gold3:      #9a6e28;
+  --goldGlow:   rgba(197,148,62,0.14);
+  --goldGlow2:  rgba(197,148,62,0.06);
+  --text:       #eeeae0;
+  --text2:      #8090a4;
+  --text3:      #445060;
+  --green:      #4ade80;
+  --red:        #f87171;
+  --shadow:     0 40px 100px rgba(0,0,0,0.8);
+  --navBg:      rgba(5,7,10,0.9);
+}
+
+[data-theme="light"] {
+  --bg:         #f7f3eb;
+  --bg2:        #f0ead8;
+  --surf:       #fdfaf4;
+  --surf2:      #f4ede0;
+  --surf3:      #e8dfc8;
+  --glass:      rgba(253,250,244,0.94);
+  --border:     rgba(0,0,0,0.07);
+  --border2:    rgba(0,0,0,0.13);
+  --borderG:    rgba(140,90,20,0.28);
+  --gold:       #7a4e10;
+  --gold2:      #9a6820;
+  --gold3:      #c08838;
+  --goldGlow:   rgba(122,78,16,0.1);
+  --goldGlow2:  rgba(122,78,16,0.05);
+  --text:       #1a120a;
+  --text2:      #5a4030;
+  --text3:      #9a8070;
+  --green:      #16803a;
+  --red:        #b91c1c;
+  --shadow:     0 20px 60px rgba(0,0,0,0.12);
+  --navBg:      rgba(247,243,235,0.94);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background .4s, color .4s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Grain overlay */
+body::after {
+  content:'';
+  position:fixed; inset:0; z-index:9999;
+  pointer-events:none;
+  opacity:0.03;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:120px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width:3px; height:3px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border2); border-radius:10px; }
+
+/* ── UTILS ── */
+.screen { display:none; min-height:100vh; }
+.screen.active { display:flex; flex-direction:column; }
+.page { display:none; }
+.page.active { display:block; }
+
+.g-text {
+  background: linear-gradient(135deg, var(--gold2) 0%, var(--gold) 50%, var(--gold3) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+
+/* Floating background orbs */
+.orbs { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+.orb {
+  position:absolute; border-radius:50%;
+  background:radial-gradient(circle, var(--goldGlow) 0%, transparent 70%);
+  animation:orbDrift ease-in-out infinite;
+}
+@keyframes orbDrift {
+  0%,100%{transform:translate(0,0) scale(1);}
+  33%{transform:translate(25px,-35px) scale(1.08);}
+  66%{transform:translate(-18px,22px) scale(0.94);}
+}
+
+/* ══════════════════════════════════════════════════
+   LOGIN
+══════════════════════════════════════════════════ */
+#loginScreen {
+  position:relative; background:var(--bg);
+  align-items:center; justify-content:center; padding:20px;
+}
+
+.auth-card {
+  position:relative; z-index:10;
+  display:grid; grid-template-columns:1fr 1fr;
+  max-width:900px; width:100%;
+  background:var(--surf);
+  border:1px solid var(--border2);
+  border-radius:28px; overflow:hidden;
+  box-shadow:var(--shadow);
+  animation:slideUp .6s var(--ease);
+}
+
+@keyframes slideUp { from{opacity:0;transform:translateY(32px)} to{opacity:1;transform:translateY(0)} }
+
+.auth-left {
+  padding:52px 44px;
+  background:linear-gradient(160deg, rgba(197,148,62,0.1) 0%, transparent 55%), var(--surf2);
+  border-right:1px solid var(--border);
+  display:flex; flex-direction:column; gap:40px;
+  position:relative; overflow:hidden;
+}
+.auth-left::before {
+  content:'';
+  position:absolute; bottom:-60px; right:-60px;
+  width:280px; height:280px; border-radius:50%;
+  background:radial-gradient(circle, rgba(197,148,62,0.1) 0%, transparent 70%);
+}
+
+.brand-mark .name {
+  font-family:'Cormorant Garamond',serif;
+  font-size:32px; font-weight:700; line-height:1;
+  letter-spacing:-.01em;
+}
+.brand-mark .dot { color:var(--gold); }
+.brand-mark .tagline {
+  font-size:11px; font-weight:500; color:var(--text3);
+  letter-spacing:.16em; text-transform:uppercase; margin-top:7px;
+}
+
+.auth-features { display:flex; flex-direction:column; gap:0; }
+.af-item {
+  display:flex; align-items:center; gap:14px;
+  padding:13px 0; border-bottom:1px solid var(--border);
+}
+.af-item:first-child { border-top:1px solid var(--border); }
+.af-icon {
+  width:36px; height:36px; border-radius:10px; flex-shrink:0;
+  background:var(--goldGlow2); border:1px solid var(--borderG);
+  display:flex; align-items:center; justify-content:center; font-size:16px;
+}
+.af-text b { display:block; font-size:13.5px; font-weight:600; margin-bottom:2px; }
+.af-text span { font-size:12px; color:var(--text2); }
+
+.auth-numbers { display:flex; gap:24px; }
+.an { }
+.an .num {
+  font-family:'Cormorant Garamond',serif;
+  font-size:30px; font-weight:700;
+  background:linear-gradient(135deg,var(--gold2),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  line-height:1;
+}
+.an .lbl { font-size:11px; color:var(--text3); margin-top:3px; }
+
+.auth-right {
+  padding:52px 44px;
+  display:flex; flex-direction:column; justify-content:center;
+}
+.auth-title {
+  font-family:'Cormorant Garamond',serif;
+  font-size:34px; font-weight:700; margin-bottom:4px;
+}
+.auth-sub { color:var(--text2); font-size:14px; margin-bottom:32px; }
+
+.field { margin-bottom:16px; }
+.field label { display:block; font-size:10px; font-weight:700; color:var(--text3); letter-spacing:.14em; text-transform:uppercase; margin-bottom:7px; }
+.field input {
+  width:100%; background:var(--surf2); border:1.5px solid var(--border2);
+  border-radius:13px; padding:12px 16px; color:var(--text);
+  font-family:'Outfit',sans-serif; font-size:14px; outline:none;
+  transition:all .2s; -webkit-appearance:none;
+}
+.field input::placeholder { color:var(--text3); }
+.field input:focus { border-color:var(--gold); background:var(--surf3); box-shadow:0 0 0 3px var(--goldGlow); }
+
+.btn-primary {
+  width:100%; background:linear-gradient(135deg,var(--gold2) 0%,var(--gold) 50%,var(--gold3) 100%);
+  border:none; border-radius:13px; padding:14px;
+  color:#fff; font-family:'Outfit',sans-serif; font-size:15px; font-weight:600;
+  cursor:pointer; transition:all .25s; box-shadow:0 8px 28px rgba(197,148,62,.3);
+  letter-spacing:.01em;
+}
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 14px 36px rgba(197,148,62,.4); filter:brightness(1.07); }
+.btn-primary:active { transform:translateY(0); }
+
+.sep { display:flex; align-items:center; gap:12px; margin:16px 0; }
+.sep span { font-size:12px; color:var(--text3); }
+.sep::before,.sep::after { content:''; flex:1; height:1px; background:var(--border); }
+
+.btn-secondary {
+  width:100%; background:transparent; border:1.5px solid var(--border2);
+  border-radius:13px; padding:12px; color:var(--text2);
+  font-family:'Outfit',sans-serif; font-size:14px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:10px; transition:all .2s;
+}
+.btn-secondary:hover { border-color:var(--gold); color:var(--text); background:var(--goldGlow2); }
+
+.err-box {
+  background:rgba(248,113,113,.1); border:1px solid rgba(248,113,113,.25);
+  border-radius:10px; padding:10px 14px; font-size:12.5px; color:#f87171;
+  margin-bottom:14px; display:none;
+}
+.hint-pill {
+  margin-top:14px; padding:10px 14px;
+  background:var(--goldGlow2); border:1px solid var(--borderG);
+  border-radius:10px; font-size:12px; color:var(--text2);
+}
+.hint-pill strong { color:var(--gold2); }
+.auth-foot { margin-top:18px; text-align:center; font-size:13px; color:var(--text3); }
+.auth-foot a { color:var(--gold); cursor:pointer; font-weight:600; }
+
+/* ══════════════════════════════════════════════════
+   NAV
+══════════════════════════════════════════════════ */
+nav {
+  position:sticky; top:0; z-index:500;
+  height:60px;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 32px;
+  background:var(--navBg);
+  backdrop-filter:blur(32px) saturate(160%);
+  -webkit-backdrop-filter:blur(32px) saturate(160%);
+  border-bottom:1px solid var(--border);
+  transition:background .35s;
+}
+
+.nav-brand {
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px; font-weight:700; cursor:pointer;
+  display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit;
+  letter-spacing:-.01em; flex-shrink:0;
+}
+.nav-logo-box {
+  width:34px; height:34px; border-radius:10px; flex-shrink:0;
+  background:linear-gradient(135deg,var(--gold2),var(--gold3));
+  display:flex; align-items:center; justify-content:center; font-size:16px;
+  box-shadow:0 4px 12px rgba(197,148,62,.3);
+}
+
+/* Hamburger */
+.hamburger {
+  display:none; flex-direction:column; gap:5px; cursor:pointer;
+  padding:6px; border-radius:8px; background:none; border:none; color:var(--text2);
+  transition:all .2s;
+}
+.hamburger span { display:block; width:22px; height:2px; background:currentColor; border-radius:2px; transition:all .3s; }
+.hamburger.open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity:0; transform:scaleX(0); }
+.hamburger.open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
+
+.nav-tabs { display:flex; gap:2px; }
+.nav-tab {
+  background:none; border:none; color:var(--text2);
+  font-family:'Outfit',sans-serif; font-size:13.5px; font-weight:500;
+  padding:7px 14px; border-radius:9px; cursor:pointer; transition:all .2s;
+}
+.nav-tab:hover { color:var(--text); background:var(--surf2); }
+.nav-tab.on { color:var(--gold2); background:var(--goldGlow2); }
+
+.nav-end { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+
+.theme-tog {
+  width:48px; height:26px; border-radius:100px; background:var(--surf2);
+  border:1.5px solid var(--border2); cursor:pointer; position:relative; flex-shrink:0;
+}
+.theme-knob {
+  position:absolute; top:2px; left:2px;
+  width:18px; height:18px; border-radius:50%;
+  background:linear-gradient(135deg,var(--gold2),var(--gold));
+  display:flex; align-items:center; justify-content:center; font-size:10px;
+  transition:transform .35s var(--ease); box-shadow:0 2px 8px rgba(0,0,0,.4);
+}
+[data-theme="light"] .theme-knob { transform:translateX(22px); }
+
+.prem-badge {
+  background:linear-gradient(135deg,var(--gold2),var(--gold3));
+  color:#fff; font-size:9px; font-weight:700; padding:3px 9px; border-radius:100px;
+  letter-spacing:.08em; display:none;
+}
+
+.user-chip {
+  display:flex; align-items:center; gap:7px;
+  background:var(--surf); border:1.5px solid var(--border2);
+  border-radius:100px; padding:3px 12px 3px 3px; cursor:pointer; transition:all .2s;
+  font-size:13px; color:var(--text2);
+}
+.user-chip:hover { border-color:var(--gold); color:var(--text); }
+.user-av {
+  width:26px; height:26px; border-radius:50%;
+  background:linear-gradient(135deg,var(--gold2),var(--gold3));
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:700; color:#fff; flex-shrink:0;
+}
+.user-chip .uname { max-width:90px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* Mobile nav drawer */
+.mobile-nav {
+  display:none;
+  position:fixed; top:60px; left:0; right:0; z-index:490;
+  background:var(--glass);
+  backdrop-filter:blur(32px) saturate(160%);
+  -webkit-backdrop-filter:blur(32px) saturate(160%);
+  border-bottom:1px solid var(--border2);
+  flex-direction:column; padding:12px;
+  gap:4px; animation:slideDown .25s var(--ease);
+}
+.mobile-nav.open { display:flex; }
+@keyframes slideDown { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:translateY(0)} }
+.mobile-nav .nav-tab { text-align:left; padding:12px 16px; border-radius:10px; font-size:14px; }
+
+/* ══════════════════════════════════════════════════
+   HOME — HERO
+══════════════════════════════════════════════════ */
+.hero {
+  position:relative; overflow:hidden;
+  padding:80px 60px 72px;
+  background:
+    radial-gradient(ellipse 90% 70% at 65% -15%, rgba(197,148,62,.09) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 80% at 10% 85%, rgba(197,148,62,.04) 0%, transparent 60%);
+}
+.hero-pill {
+  display:inline-flex; align-items:center; gap:8px;
+  background:var(--goldGlow2); border:1px solid var(--borderG);
+  border-radius:100px; padding:5px 16px;
+  font-size:11px; font-weight:600; color:var(--gold2);
+  letter-spacing:.12em; text-transform:uppercase; margin-bottom:26px;
+}
+.pulse { width:6px; height:6px; border-radius:50%; background:var(--gold2); animation:pulse 2s ease infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.5)} }
+
+.hero h1 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:76px; font-weight:700; line-height:1.02;
+  letter-spacing:-.03em; max-width:700px; margin-bottom:22px;
+}
+.hero h1 em { font-style:italic; }
+.hero-desc { color:var(--text2); font-size:17px; line-height:1.8; max-width:480px; margin-bottom:40px; }
+.hero-btns { display:flex; gap:12px; flex-wrap:wrap; }
+.btn-hero {
+  background:linear-gradient(135deg,var(--gold2),var(--gold3));
+  border:none; border-radius:13px; padding:14px 28px;
+  color:#fff; font-family:'Outfit',sans-serif; font-size:14.5px; font-weight:600;
+  cursor:pointer; transition:all .25s; box-shadow:0 8px 24px rgba(197,148,62,.28);
+}
+.btn-hero:hover { transform:translateY(-2px); box-shadow:0 14px 36px rgba(197,148,62,.4); }
+.btn-ghost {
+  background:transparent; border:1.5px solid var(--border2); color:var(--text2);
+  border-radius:13px; padding:14px 26px;
+  font-family:'Outfit',sans-serif; font-size:14.5px; font-weight:500; cursor:pointer; transition:all .2s;
+}
+.btn-ghost:hover { border-color:var(--gold); color:var(--gold2); background:var(--goldGlow2); }
+
+/* Book spine decoration */
+.hero-spines {
+  position:absolute; right:80px; top:50%; transform:translateY(-50%);
+  display:flex; gap:8px; align-items:flex-end;
+  opacity:.08; pointer-events:none;
+}
+.spine { width:26px; border-radius:3px; background:linear-gradient(to top, var(--gold3), var(--gold2)); }
+
+/* ── STATS ── */
+.stats-row {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+  background:var(--surf);
+}
+.stat-cell { padding:26px 32px; border-right:1px solid var(--border); transition:background .2s; }
+.stat-cell:last-child { border:none; }
+.stat-cell:hover { background:var(--surf2); }
+.stat-n {
+  font-family:'Cormorant Garamond',serif;
+  font-size:44px; font-weight:700; line-height:1;
+  background:linear-gradient(135deg,var(--gold2),var(--gold));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+.stat-l { color:var(--text2); font-size:13px; margin-top:6px; }
+
+/* ── SECTION ── */
+.sec { padding:48px 60px; }
+.sec-head { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:28px; }
+.sec-title { font-family:'Cormorant Garamond',serif; font-size:34px; font-weight:700; letter-spacing:-.02em; }
+.sec-sub { color:var(--text3); font-size:13px; margin-top:4px; }
+.sec-more {
+  background:none; border:1.5px solid var(--border2); color:var(--text2);
+  border-radius:10px; padding:7px 16px; font-size:12.5px; font-weight:500;
+  cursor:pointer; transition:all .2s; font-family:'Outfit',sans-serif;
+}
+.sec-more:hover { border-color:var(--gold); color:var(--gold2); }
+
+/* ══════════════════════════════════════════════════
+   BOOK CARDS
+══════════════════════════════════════════════════ */
+.books-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(156px,1fr)); gap:14px; }
+
+.book-card {
+  background:var(--surf); border:1px solid var(--border);
+  border-radius:16px; overflow:hidden; cursor:pointer;
+  position:relative; transition:transform .3s var(--ease), border-color .3s, box-shadow .3s;
+}
+.book-card:hover {
+  transform:translateY(-6px) scale(1.015);
+  border-color:var(--borderG);
+  box-shadow:0 24px 52px rgba(0,0,0,.5), 0 0 0 1px var(--borderG);
+}
+
+.bk-cover {
+  width:100%; aspect-ratio:3/4; position:relative;
+  display:flex; align-items:center; justify-content:center;
+  flex-direction:column; gap:8px; padding:18px; overflow:hidden;
+}
+.bk-cover::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(to bottom, transparent 35%, rgba(0,0,0,.65) 100%);
+}
+.bk-cover .ic { font-size:28px; z-index:1; position:relative; }
+.bk-cover .ct {
+  font-family:'Cormorant Garamond',serif;
+  font-size:13px; font-weight:700; z-index:1; position:relative;
+  text-align:center; color:rgba(255,255,255,.9); line-height:1.3;
+}
+.bk-new {
+  position:absolute; top:8px; left:8px; z-index:3;
+  background:var(--green); color:#fff; font-size:8.5px; font-weight:700;
+  padding:3px 7px; border-radius:100px; letter-spacing:.06em;
+}
+.bk-prem {
+  position:absolute; top:8px; right:8px; z-index:3;
+  background:linear-gradient(135deg,var(--gold2),var(--gold3));
+  color:#fff; font-size:8.5px; font-weight:700; padding:3px 7px; border-radius:100px;
+}
+.bk-info { padding:12px 12px 14px; }
+.bk-title { font-size:12.5px; font-weight:600; line-height:1.4; margin-bottom:2px; }
+.bk-author { color:var(--text3); font-size:11px; }
+.bk-foot { display:flex; align-items:center; justify-content:space-between; margin-top:9px; padding-top:9px; border-top:1px solid var(--border); }
+.bk-views { color:var(--text3); font-size:10.5px; display:flex; align-items:center; gap:3px; }
+.bk-lock { color:var(--gold2); font-size:9.5px; font-weight:600; }
+
+/* Cover gradients */
+.cv1{background:linear-gradient(150deg,#0c0a1c,#1d1840,#0e0c2c)}
+.cv2{background:linear-gradient(150deg,#091420,#142e40,#091c2e)}
+.cv3{background:linear-gradient(150deg,#1a0808,#3c1010,#1e0a0a)}
+.cv4{background:linear-gradient(150deg,#081408,#143214,#0a1e0a)}
+.cv5{background:linear-gradient(150deg,#141008,#30280e,#1e1608)}
+.cv6{background:linear-gradient(150deg,#140812,#30103a,#1e0820)}
+.cv7{background:linear-gradient(150deg,#080e14,#102638,#08181e)}
+.cv8{background:linear-gradient(150deg,#180808,#381010,#220808)}
+.cv9{background:linear-gradient(150deg,#080812,#101038,#080820)}
+.cv10{background:linear-gradient(150deg,#081408,#0e3810,#081c08)}
+
+/* ══════════════════════════════════════════════════
+   LIBRARY PAGE
+══════════════════════════════════════════════════ */
+.lib-head {
+  padding:44px 60px 0;
+  background:radial-gradient(ellipse 60% 60% at 80% -20%, rgba(197,148,62,.07) 0%, transparent 60%);
+}
+.lib-title { font-family:'Cormorant Garamond',serif; font-size:48px; font-weight:700; letter-spacing:-.02em; margin-bottom:22px; }
+
+.search-bar {
+  display:flex; align-items:center; gap:12px;
+  background:var(--surf); border:1.5px solid var(--border2);
+  border-radius:14px; padding:10px 16px;
+  transition:all .2s; margin-bottom:16px;
+}
+.search-bar:focus-within { border-color:var(--gold); box-shadow:0 0 0 3px var(--goldGlow2); }
+.search-bar input {
+  flex:1; background:none; border:none; color:var(--text);
+  font-family:'Outfit',sans-serif; font-size:14px; outline:none;
+}
+.search-bar input::placeholder { color:var(--text3); }
+.search-ic { font-size:16px; opacity:.4; }
+.search-count { font-size:12px; color:var(--text3); font-family:'JetBrains Mono',monospace; white-space:nowrap; }
+
+.chips { display:flex; gap:7px; flex-wrap:wrap; padding-bottom:20px; }
+.chip {
+  background:var(--surf); border:1.5px solid var(--border2);
+  border-radius:100px; padding:6px 15px;
+  font-size:12px; cursor:pointer; transition:all .2s; color:var(--text2); font-weight:500;
+}
+.chip:hover { border-color:var(--gold); color:var(--gold2); }
+.chip.on { background:var(--goldGlow); border-color:var(--borderG); color:var(--gold2); }
+
+/* ══════════════════════════════════════════════════
+   PRICING
+══════════════════════════════════════════════════ */
+.pricing-wrap { max-width:780px; margin:0 auto; }
+.pricing-hd { text-align:center; margin-bottom:48px; }
+.pricing-hd h2 { font-family:'Cormorant Garamond',serif; font-size:48px; font-weight:700; letter-spacing:-.02em; margin-bottom:10px; }
+.pricing-hd p { color:var(--text2); font-size:16px; }
+.plans { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.plan-card {
+  background:var(--surf); border:1px solid var(--border);
+  border-radius:24px; padding:34px; position:relative; overflow:hidden; transition:all .3s;
+}
+.plan-card:hover { transform:translateY(-4px); box-shadow:var(--shadow); }
+.plan-card.pro { border-color:var(--borderG); background:linear-gradient(145deg, rgba(197,148,62,.07), var(--surf)); }
+.plan-card.pro::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--gold3),var(--gold2),var(--gold)); }
+.plan-rec { position:absolute; top:18px; right:-24px; background:linear-gradient(135deg,var(--gold2),var(--gold3)); color:#fff; font-size:9px; font-weight:700; padding:5px 42px; transform:rotate(45deg) translateY(-4px); letter-spacing:.1em; }
+.plan-name { font-size:11px; font-weight:700; color:var(--text3); letter-spacing:.14em; text-transform:uppercase; margin-bottom:16px; }
+.plan-name.g { color:var(--gold2); }
+.plan-price { font-family:'Cormorant Garamond',serif; font-size:56px; font-weight:700; line-height:1; margin-bottom:4px; }
+.plan-price sup { font-family:'Outfit',sans-serif; font-size:18px; vertical-align:super; }
+.plan-freq { color:var(--text3); font-size:13px; margin-bottom:26px; }
+.feat-list { list-style:none; margin-bottom:26px; }
+.feat-row { display:flex; align-items:center; gap:11px; padding:9px 0; border-bottom:1px solid var(--border); font-size:13px; }
+.feat-row:last-child { border:none; }
+.fi { width:22px; height:22px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:11.5px; flex-shrink:0; }
+.fi.y { background:rgba(197,148,62,.18); color:var(--gold2); }
+.fi.n { background:var(--surf2); color:var(--text3); }
+.plan-btn { width:100%; border:none; border-radius:13px; padding:14px; font-family:'Outfit',sans-serif; font-size:14px; font-weight:600; cursor:pointer; transition:all .25s; }
+.plan-btn.free { background:var(--surf2); border:1.5px solid var(--border2); color:var(--text2); }
+.plan-btn.free:hover { border-color:var(--gold); color:var(--gold2); }
+.plan-btn.prem { background:linear-gradient(135deg,var(--gold2),var(--gold3)); color:#fff; box-shadow:0 8px 28px rgba(197,148,62,.3); }
+.plan-btn.prem:hover { transform:translateY(-2px); box-shadow:0 14px 36px rgba(197,148,62,.42); }
+
+/* ══════════════════════════════════════════════════
+   ADMIN
+══════════════════════════════════════════════════ */
+.adm-wrap { display:grid; grid-template-columns:210px 1fr; min-height:calc(100vh - 60px); }
+.adm-side {
+  background:var(--surf); border-right:1px solid var(--border);
+  padding:24px 8px; position:sticky; top:60px; height:calc(100vh - 60px); overflow-y:auto;
+}
+.adm-side-lbl { font-size:9.5px; font-weight:700; color:var(--text3); letter-spacing:.14em; text-transform:uppercase; padding:0 12px; margin:18px 0 6px; }
+.adm-btn {
+  display:flex; align-items:center; gap:9px; padding:9px 12px; border-radius:10px;
+  cursor:pointer; font-size:13px; color:var(--text2); transition:all .2s;
+  border:none; background:none; width:100%; text-align:left; font-family:'Outfit',sans-serif; font-weight:500;
+}
+.adm-btn:hover { background:var(--surf2); color:var(--text); }
+.adm-btn.on { background:var(--goldGlow); color:var(--gold2); border:1px solid var(--borderG); }
+.adm-main { padding:36px; overflow-y:auto; }
+.adm-pg-title { font-family:'Cormorant Garamond',serif; font-size:38px; font-weight:800; margin-bottom:4px; letter-spacing:-.02em; }
+.adm-pg-sub { color:var(--text3); font-size:14px; margin-bottom:32px; }
+.kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:24px; }
+.kpi { background:var(--surf); border:1px solid var(--border); border-radius:18px; padding:20px 22px; transition:all .2s; }
+.kpi:hover { border-color:var(--borderG); transform:translateY(-2px); }
+.kpi-lbl { font-size:10px; font-weight:700; color:var(--text3); letter-spacing:.1em; text-transform:uppercase; margin-bottom:10px; }
+.kpi-val { font-family:'Cormorant Garamond',serif; font-size:40px; font-weight:700; background:linear-gradient(135deg,var(--gold2),var(--gold)); -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; line-height:1; }
+.kpi-trend { font-size:12px; color:var(--green); margin-top:5px; }
+
+.chart-wrap { background:var(--surf); border:1px solid var(--border); border-radius:18px; padding:22px; }
+.chart-ttl { font-size:14.5px; font-weight:600; margin-bottom:3px; }
+.chart-sub { font-size:11.5px; color:var(--text3); margin-bottom:18px; }
+
+.adm-form-card { background:var(--surf); border:1px solid var(--border); border-radius:22px; padding:34px; max-width:680px; }
+.form-row2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.fg { margin-bottom:16px; }
+.fg label { display:block; font-size:10px; font-weight:700; color:var(--text2); letter-spacing:.1em; text-transform:uppercase; margin-bottom:7px; }
+.fg input,.fg textarea,.fg select {
+  width:100%; background:var(--surf2); border:1.5px solid var(--border2);
+  border-radius:11px; padding:11px 14px; color:var(--text);
+  font-family:'Outfit',sans-serif; font-size:13.5px; outline:none; transition:all .2s; resize:vertical;
+}
+.fg input:focus,.fg textarea:focus,.fg select:focus { border-color:var(--gold); box-shadow:0 0 0 3px var(--goldGlow2); }
+.drop-z {
+  background:var(--surf2); border:2px dashed var(--border2);
+  border-radius:12px; padding:26px 18px; text-align:center; cursor:pointer; transition:all .25s;
+}
+.drop-z:hover { border-color:var(--gold); background:var(--goldGlow2); }
+.drop-ic { font-size:28px; margin-bottom:8px; }
+.drop-txt { font-size:13px; color:var(--text2); }
+.drop-txt span { color:var(--gold2); font-weight:600; }
+.drop-hint { font-size:11px; color:var(--text3); margin-top:3px; }
+.cover-prev { display:none; margin-top:10px; gap:10px; align-items:center; }
+.cover-prev img { width:56px; height:78px; object-fit:cover; border-radius:8px; border:1px solid var(--border2); }
+.pdf-ok { margin-top:7px; font-size:12px; color:var(--gold2); display:none; }
+.form-actions { display:flex; gap:10px; margin-top:6px; }
+.btn-cancel { background:var(--surf2); border:1.5px solid var(--border2); color:var(--text2); border-radius:11px; padding:11px 20px; font-family:'Outfit',sans-serif; font-size:13.5px; cursor:pointer; transition:all .2s; }
+.btn-cancel:hover { border-color:var(--gold); color:var(--gold2); }
+
+.data-tbl { width:100%; border-collapse:collapse; }
+.data-tbl th { padding:11px 14px; text-align:left; font-size:10px; font-weight:700; color:var(--text3); letter-spacing:.1em; text-transform:uppercase; border-bottom:1px solid var(--border); }
+.data-tbl td { padding:13px 14px; border-bottom:1px solid var(--border); font-size:13px; vertical-align:middle; }
+.data-tbl tr:hover td { background:var(--surf2); }
+.mini-cov { width:36px; height:48px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+.del-btn { background:rgba(248,113,113,.1); border:1px solid rgba(248,113,113,.2); color:#f87171; border-radius:7px; padding:4px 11px; font-size:11.5px; cursor:pointer; transition:all .2s; font-family:'Outfit',sans-serif; }
+.del-btn:hover { background:rgba(248,113,113,.2); }
+
+.top-bk { display:flex; align-items:center; gap:14px; background:var(--surf2); border-radius:12px; padding:13px 16px; margin-bottom:8px; border:1px solid transparent; transition:all .2s; }
+.top-bk:hover { border-color:var(--borderG); transform:translateX(3px); }
+.rnk { font-family:'Cormorant Garamond',serif; font-size:24px; font-weight:800; width:36px; flex-shrink:0; }
+.rnk-1 { background:linear-gradient(135deg,var(--gold2),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+.rnk-2 { color:#94a3b8; }
+.rnk-3 { color:#cd7f32; }
+.rnk-cv { width:42px; height:54px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.rnk-info { flex:1; }
+.rnk-ttl { font-size:13.5px; font-weight:600; }
+.rnk-auth { font-size:11.5px; color:var(--text3); margin-top:2px; }
+.rnk-views { font-size:12.5px; color:var(--text2); font-family:'JetBrains Mono',monospace; }
+
+.vip-row { display:flex; align-items:center; gap:13px; background:var(--surf2); border-radius:12px; padding:13px 16px; margin-bottom:8px; border:1px solid transparent; transition:all .2s; }
+.vip-row:hover { border-color:var(--borderG); }
+.vip-av { width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,var(--gold2),var(--gold3)); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:#fff; flex-shrink:0; }
+.vip-nfo { flex:1; }
+.vip-nm { font-size:13.5px; font-weight:600; }
+.vip-em { font-size:11.5px; color:var(--text3); }
+.vip-tag { background:linear-gradient(135deg,var(--gold2),var(--gold3)); color:#fff; font-size:9px; font-weight:700; padding:3px 11px; border-radius:100px; }
+.pill-free { background:var(--surf3); color:var(--text3); font-size:9.5px; font-weight:700; padding:3px 9px; border-radius:100px; }
+.pill-prem { background:linear-gradient(135deg,var(--gold2),var(--gold3)); color:#fff; font-size:9.5px; font-weight:700; padding:3px 9px; border-radius:100px; }
+.live-dot { display:inline-flex; align-items:center; gap:5px; font-size:12.5px; }
+.ld { width:6px; height:6px; border-radius:50%; background:var(--green); animation:pulse 2s ease infinite; }
+
+/* ══════════════════════════════════════════════════
+   MY LIBRARY
+══════════════════════════════════════════════════ */
+.mylib-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:16px; }
+.mylib-card { background:var(--surf); border:1px solid var(--border); border-radius:16px; overflow:hidden; cursor:pointer; transition:all .3s; position:relative; }
+.mylib-card:hover { transform:translateY(-4px); border-color:var(--borderG); }
+.mylib-prog { position:absolute; bottom:0; left:0; height:3px; background:linear-gradient(90deg,var(--gold3),var(--gold2)); }
+.mylib-perc { font-size:11px; color:var(--gold2); font-family:'JetBrains Mono',monospace; }
+
+/* ══════════════════════════════════════════════════
+   ACTIVITY
+══════════════════════════════════════════════════ */
+.act-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:14px; margin-bottom:24px; }
+.act-card { background:var(--surf); border:1px solid var(--border); border-radius:16px; padding:20px; text-align:center; }
+.act-ic { font-size:30px; margin-bottom:8px; }
+.act-val { font-family:'Cormorant Garamond',serif; font-size:36px; font-weight:700; background:linear-gradient(135deg,var(--gold2),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+.act-lbl { font-size:12px; color:var(--text3); margin-top:3px; }
+.streak-grid { display:flex; gap:3.5px; flex-wrap:wrap; margin-top:14px; }
+.streak-day { width:13px; height:13px; border-radius:3px; background:var(--border); }
+.streak-day.r1 { background:rgba(197,148,62,.22); }
+.streak-day.r2 { background:rgba(197,148,62,.48); }
+.streak-day.r3 { background:rgba(197,148,62,.74); }
+.streak-day.r4 { background:rgba(197,148,62,1); }
+
+/* ══════════════════════════════════════════════════
+   BOOK MODAL
+══════════════════════════════════════════════════ */
+.overlay {
+  position:fixed; inset:0; z-index:1000;
+  background:rgba(0,0,0,.82); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  display:none; align-items:center; justify-content:center; padding:16px;
+}
+.overlay.open { display:flex; }
+.modal {
+  background:var(--surf); border:1px solid var(--border2);
+  border-radius:28px; width:620px; max-width:100%; max-height:92vh;
+  overflow-y:auto; animation:slideUp .32s var(--ease);
+}
+.modal-top-bar { padding:22px 22px 0; display:flex; justify-content:flex-end; }
+.modal-x {
+  background:var(--surf2); border:1.5px solid var(--border2); color:var(--text3);
+  border-radius:9px; width:34px; height:34px; cursor:pointer; font-size:14px;
+  display:flex; align-items:center; justify-content:center; transition:all .2s;
+}
+.modal-x:hover { color:var(--text); border-color:var(--gold); }
+.modal-inner { padding:18px 28px 34px; display:flex; gap:26px; }
+.modal-cov {
+  width:140px; height:190px; border-radius:14px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Cormorant Garamond',serif; font-size:13.5px; font-weight:700;
+  color:rgba(255,255,255,.9); padding:14px; text-align:center;
+  box-shadow:0 24px 48px rgba(0,0,0,.55);
+}
+.modal-h2 { font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:700; letter-spacing:-.02em; margin-bottom:5px; line-height:1.2; }
+.modal-auth { color:var(--gold2); font-size:13.5px; margin-bottom:16px; }
+.modal-pills { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:16px; }
+.mpill { background:var(--surf2); border:1px solid var(--border2); border-radius:7px; padding:4px 11px; font-size:11.5px; color:var(--text2); }
+.modal-desc { font-size:14px; color:var(--text2); line-height:1.85; margin-bottom:24px; }
+.modal-acts { display:flex; gap:9px; flex-wrap:wrap; }
+.mact-read {
+  flex:1; min-width:120px;
+  background:linear-gradient(135deg,var(--gold2),var(--gold3)); border:none;
+  border-radius:12px; padding:12px; color:#fff; font-family:'Outfit',sans-serif;
+  font-size:13.5px; font-weight:600; cursor:pointer; transition:all .2s; box-shadow:0 6px 20px rgba(197,148,62,.28);
+}
+.mact-read:hover { transform:translateY(-1px); }
+.mact-audio { background:var(--surf2); border:1.5px solid var(--border2); color:var(--text2); border-radius:12px; padding:12px 16px; font-family:'Outfit',sans-serif; font-size:13.5px; cursor:pointer; transition:all .2s; }
+.mact-audio:hover { border-color:var(--gold); color:var(--gold2); }
+.mact-icon { background:transparent; border:1.5px solid var(--border2); color:var(--text3); border-radius:12px; padding:12px 14px; cursor:pointer; transition:all .2s; font-size:14px; }
+.mact-icon:hover { border-color:var(--borderG); color:var(--text2); }
+
+/* ══════════════════════════════════════════════════
+   READING
+══════════════════════════════════════════════════ */
+#readScreen { background:var(--bg); }
+.read-bar {
+  position:sticky; top:0; z-index:200;
+  background:var(--navBg); backdrop-filter:blur(28px); -webkit-backdrop-filter:blur(28px);
+  border-bottom:1px solid var(--border);
+  padding:0 36px; height:58px;
+  display:flex; align-items:center; gap:16px;
+}
+.read-title-sm {
+  font-family:'Cormorant Garamond',serif; font-size:17px; font-weight:700;
+  background:linear-gradient(135deg,var(--gold2),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.read-body { max-width:700px; margin:0 auto; padding:64px 32px 120px; }
+.read-h1 { font-family:'Cormorant Garamond',serif; font-size:46px; font-weight:700; letter-spacing:-.02em; line-height:1.1; margin-bottom:8px; background:linear-gradient(135deg,var(--gold2),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+.read-auth { color:var(--gold2); font-size:14px; margin-bottom:36px; padding-bottom:24px; border-bottom:1px solid var(--border); }
+.read-body p { font-size:18px; line-height:2.1; color:var(--text2); margin-bottom:26px; }
+.read-note { color:var(--text3); font-size:13.5px; line-height:1.7; margin-top:44px; padding-top:24px; border-top:1px solid var(--border); }
+
+/* ══════════════════════════════════════════════════
+   AUDIO PLAYER — Redesigned Premium
+══════════════════════════════════════════════════ */
+.player {
+  position:fixed; bottom:0; left:0; right:0; z-index:600;
+  transform:translateY(100%); transition:transform .5s var(--ease);
+}
+.player.open { transform:translateY(0); }
+
+.player-shell {
+  background:var(--glass);
+  backdrop-filter:blur(52px) saturate(180%);
+  -webkit-backdrop-filter:blur(52px) saturate(180%);
+  border-top:1px solid var(--border2);
+  box-shadow:0 -20px 80px rgba(0,0,0,.55);
+}
+
+/* Top seek line */
+.pl-seek {
+  height:4px; background:var(--border); cursor:pointer; position:relative;
+  transition:height .15s;
+}
+.pl-seek:hover { height:7px; }
+.pl-seek-fill {
+  height:100%; width:0%;
+  background:linear-gradient(90deg, var(--gold3), var(--gold2), #f0c870);
+  transition:width .1s linear; position:relative;
+}
+.pl-seek-fill::after {
+  content:''; position:absolute; right:-7px; top:50%; transform:translateY(-50%);
+  width:14px; height:14px; border-radius:50%; background:var(--gold2); opacity:0;
+  transition:opacity .15s; box-shadow:0 0 12px rgba(197,148,62,.7);
+}
+.pl-seek:hover .pl-seek-fill::after { opacity:1; }
+
+/* Main row */
+.pl-main {
+  display:flex; align-items:center; gap:16px;
+  padding:14px 32px 14px;
+  max-width:1280px; margin:0 auto;
+}
+
+.pl-art {
+  width:56px; height:56px; border-radius:14px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-size:24px;
+  background:linear-gradient(135deg, var(--gold3), var(--gold2));
+  box-shadow:0 8px 24px rgba(197,148,62,.4);
+  position:relative; overflow:hidden; cursor:pointer; transition:transform .2s;
+}
+.pl-art:hover { transform:scale(1.06); }
+.pl-art::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,.18),transparent); }
+
+.pl-meta { flex:0 0 190px; min-width:0; overflow:hidden; }
+.pl-track { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:3px; }
+.pl-artist { font-size:12px; color:var(--text3); display:flex; align-items:center; gap:6px; }
+.pl-bookmark { background:none; border:none; color:var(--text3); cursor:pointer; font-size:14px; transition:color .2s; }
+.pl-bookmark:hover, .pl-bookmark.saved { color:var(--gold2); }
+
+/* Visualizer */
+.pl-viz {
+  display:flex; align-items:center; gap:2.5px; height:32px; flex-shrink:0;
+}
+.pl-viz .vb {
+  width:3px; border-radius:100px; height:4px;
+  background:linear-gradient(to top, var(--gold3), var(--gold2));
+  animation:vizPulse .7s ease infinite;
+}
+.pl-viz .vb:nth-child(1){animation-delay:0s;animation-duration:.52s}
+.pl-viz .vb:nth-child(2){animation-delay:.08s;animation-duration:.68s}
+.pl-viz .vb:nth-child(3){animation-delay:.16s;animation-duration:.58s}
+.pl-viz .vb:nth-child(4){animation-delay:.08s;animation-duration:.76s}
+.pl-viz .vb:nth-child(5){animation-delay:.04s;animation-duration:.62s}
+.pl-viz .vb:nth-child(6){animation-delay:.12s;animation-duration:.7s}
+.pl-viz .vb:nth-child(7){animation-delay:.06s;animation-duration:.56s}
+@keyframes vizPulse { 0%,100%{height:4px;opacity:.5} 50%{height:26px;opacity:1} }
+.pl-viz.stopped .vb { animation:none; height:4px; opacity:.3; }
+
+/* Controls */
+.pl-ctrls { display:flex; align-items:center; gap:7px; }
+.pl-cb {
+  width:34px; height:34px; border-radius:50%; border:none; background:transparent;
+  color:var(--text3); cursor:pointer; display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-family:'JetBrains Mono',monospace; transition:all .2s;
+}
+.pl-cb:hover { color:var(--gold2); background:var(--goldGlow2); }
+.pl-play {
+  width:52px; height:52px; border-radius:50%; border:none; flex-shrink:0;
+  background:linear-gradient(135deg, var(--gold2) 0%, #f0c870 50%, var(--gold3) 100%);
+  color:#1a0e00; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  font-size:20px; font-weight:700; transition:all .25s;
+  box-shadow:0 8px 28px rgba(197,148,62,.5);
+}
+.pl-play:hover { transform:scale(1.1); box-shadow:0 12px 36px rgba(197,148,62,.65); }
+.pl-play:active { transform:scale(.96); }
+
+/* Timeline */
+.pl-timeline { display:flex; align-items:center; gap:9px; flex:1; min-width:0; }
+.pl-t { font-size:11px; color:var(--text3); flex-shrink:0; font-family:'JetBrains Mono',monospace; min-width:34px; }
+.pl-t.r { text-align:right; }
+.pl-bar { flex:1; height:5px; background:var(--border); border-radius:100px; cursor:pointer; position:relative; transition:height .15s; overflow:hidden; }
+.pl-bar:hover { height:8px; }
+.pl-bar-fill { height:100%; width:0%; background:linear-gradient(90deg, var(--gold3), var(--gold2)); border-radius:100px; pointer-events:none; transition:width .1s linear; }
+
+/* Extras */
+.pl-extras { display:flex; align-items:center; gap:9px; flex-shrink:0; }
+.pl-speed {
+  background:var(--surf2); border:1.5px solid var(--border2); color:var(--text2);
+  border-radius:8px; padding:4px 10px; font-size:11px; font-weight:600;
+  cursor:pointer; transition:all .2s; font-family:'JetBrains Mono',monospace;
+}
+.pl-speed:hover { border-color:var(--gold); color:var(--gold2); }
+.pl-vol { display:flex; align-items:center; gap:7px; }
+.pl-vol-ic { font-size:15px; color:var(--text3); cursor:pointer; transition:color .2s; }
+.pl-vol-ic:hover { color:var(--gold2); }
+.pl-vol-bar { width:72px; height:4px; background:var(--border); border-radius:100px; cursor:pointer; overflow:hidden; position:relative; transition:height .15s; }
+.pl-vol-bar:hover { height:7px; }
+.pl-vol-fill { height:100%; width:70%; background:var(--gold2); border-radius:100px; pointer-events:none; }
+.pl-close { background:none; border:none; color:var(--text3); cursor:pointer; font-size:16px; padding:4px; transition:color .2s; flex-shrink:0; }
+.pl-close:hover { color:var(--text); }
+
+/* Ambient row */
+.pl-ambient {
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  padding:10px 32px 14px; border-top:1px solid var(--border);
+  max-width:1280px; margin:0 auto;
+}
+.pl-amb-lbl { font-size:11px; color:var(--text3); flex-shrink:0; }
+.amb-pill {
+  display:flex; align-items:center; gap:5px;
+  background:var(--surf2); border:1.5px solid var(--border2);
+  border-radius:100px; padding:5px 12px; font-size:12px; color:var(--text2);
+  cursor:pointer; transition:all .2s; user-select:none;
+}
+.amb-pill:hover { border-color:var(--gold); color:var(--gold2); }
+.amb-pill.on { background:var(--goldGlow); border-color:var(--borderG); color:var(--gold2); }
+
+/* ══════════════════════════════════════════════════
+   FOCUS MODE
+══════════════════════════════════════════════════ */
+.focus-overlay {
+  position:fixed; inset:0; z-index:900;
+  display:none; flex-direction:column; align-items:center; justify-content:center;
+  background:var(--bg); animation:fadeIn .5s ease;
+}
+.focus-overlay.open { display:flex; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.focus-bg { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.focus-orb { position:absolute; border-radius:50%; background:radial-gradient(circle, var(--goldGlow) 0%, transparent 70%); }
+.focus-close {
+  position:absolute; top:24px; right:28px; z-index:10;
+  background:var(--surf); border:1.5px solid var(--border2); color:var(--text2);
+  border-radius:11px; padding:8px 16px; font-size:13px; cursor:pointer; font-family:'Outfit',sans-serif; transition:all .2s;
+}
+.focus-close:hover { border-color:var(--gold); color:var(--gold2); }
+.focus-inner { position:relative; z-index:2; text-align:center; padding:40px 24px; width:100%; max-width:600px; }
+.focus-lbl { font-size:11px; font-weight:700; color:var(--gold2); letter-spacing:.18em; text-transform:uppercase; margin-bottom:20px; }
+.focus-ring-wrap { position:relative; width:200px; height:200px; margin:0 auto 22px; }
+.focus-ring-center { position:absolute; inset:16px; border-radius:50%; background:var(--bg); display:flex; align-items:center; justify-content:center; flex-direction:column; }
+.focus-timer { font-family:'Cormorant Garamond',serif; font-size:44px; font-weight:700; background:linear-gradient(135deg,var(--gold2),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; line-height:1; }
+.focus-timer-sub { font-size:11px; color:var(--text3); margin-top:4px; }
+.focus-sessions { display:flex; align-items:center; gap:8px; justify-content:center; margin-bottom:18px; }
+.fs-dot { width:8px; height:8px; border-radius:50%; background:var(--border); }
+.fs-dot.done { background:var(--gold2); box-shadow:0 0 8px rgba(197,148,62,.5); }
+.focus-presets { display:flex; gap:8px; justify-content:center; margin-bottom:20px; flex-wrap:wrap; }
+.focus-preset {
+  background:var(--surf); border:1.5px solid var(--border2); color:var(--text2);
+  border-radius:100px; padding:7px 18px; font-size:13px; font-weight:500;
+  cursor:pointer; transition:all .2s; font-family:'Outfit',sans-serif;
+}
+.focus-preset:hover { border-color:var(--gold); color:var(--gold2); }
+.focus-preset.on { background:var(--goldGlow); border-color:var(--borderG); color:var(--gold2); }
+.focus-ctrls { display:flex; gap:10px; justify-content:center; margin-bottom:28px; }
+.focus-start {
+  background:linear-gradient(135deg,var(--gold2),var(--gold3));
+  border:none; border-radius:13px; padding:13px 38px;
+  color:#1a0e00; font-family:'Outfit',sans-serif; font-size:15px; font-weight:700;
+  cursor:pointer; transition:all .25s; box-shadow:0 8px 28px rgba(197,148,62,.35);
+}
+.focus-start:hover { transform:translateY(-2px); box-shadow:0 14px 36px rgba(197,148,62,.45); }
+.focus-reset { background:var(--surf); border:1.5px solid var(--border2); color:var(--text2); border-radius:13px; padding:13px 22px; font-family:'Outfit',sans-serif; font-size:15px; cursor:pointer; transition:all .2s; }
+.focus-reset:hover { border-color:var(--gold); color:var(--gold2); }
+.focus-amb-ttl { font-size:11px; color:var(--text3); text-transform:uppercase; letter-spacing:.1em; font-weight:700; margin-bottom:10px; }
+.focus-amb-grid { display:flex; gap:9px; flex-wrap:wrap; justify-content:center; }
+.focus-amb-btn {
+  display:flex; flex-direction:column; align-items:center; gap:5px;
+  background:var(--surf); border:1.5px solid var(--border2);
+  border-radius:14px; padding:13px 16px; cursor:pointer; transition:all .2s; min-width:78px;
+}
+.focus-amb-btn:hover { border-color:var(--gold); transform:translateY(-2px); }
+.focus-amb-btn.on { background:var(--goldGlow); border-color:var(--borderG); box-shadow:0 4px 16px rgba(197,148,62,.2); }
+.focus-amb-icon { font-size:26px; }
+.focus-amb-name { font-size:10.5px; color:var(--text2); font-weight:500; }
+
+/* ══════════════════════════════════════════════════
+   QUIZ
+══════════════════════════════════════════════════ */
+.quiz-modal {
+  background:var(--surf); border:1px solid var(--border2);
+  border-radius:26px; width:540px; max-width:100%; max-height:90vh;
+  overflow-y:auto; animation:slideUp .32s var(--ease);
+}
+.quiz-inner { padding:30px 34px; }
+.quiz-hd { font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:700; margin-bottom:4px; }
+.quiz-sub { color:var(--text3); font-size:12.5px; margin-bottom:24px; }
+.quiz-prog { display:flex; gap:5px; margin-bottom:18px; }
+.quiz-dot { width:8px; height:8px; border-radius:50%; background:var(--border); }
+.quiz-dot.done { background:var(--gold2); }
+.quiz-dot.curr { background:var(--gold2); box-shadow:0 0 8px rgba(197,148,62,.5); }
+.quiz-q { font-size:15.5px; font-weight:600; margin-bottom:16px; line-height:1.55; }
+.quiz-opts { display:flex; flex-direction:column; gap:9px; margin-bottom:22px; }
+.quiz-opt {
+  background:var(--surf2); border:1.5px solid var(--border2);
+  border-radius:12px; padding:12px 16px; font-size:13.5px; cursor:pointer;
+  transition:all .2s; text-align:left; font-family:'Outfit',sans-serif; color:var(--text);
+}
+.quiz-opt:hover { border-color:var(--gold); background:var(--goldGlow2); }
+.quiz-opt.correct { border-color:var(--green); background:rgba(74,222,128,.1); color:var(--green); }
+.quiz-opt.wrong { border-color:var(--red); background:rgba(248,113,113,.1); color:var(--red); }
+.quiz-score { text-align:center; padding:18px 0; }
+.quiz-score-n { font-family:'Cormorant Garamond',serif; font-size:72px; font-weight:700; background:linear-gradient(135deg,var(--gold2),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+.quiz-score-lbl { color:var(--text3); font-size:16px; margin-top:5px; }
+
+/* ── G2 ── */
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+
+/* ══════════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════════ */
+.toast {
+  position:fixed; bottom:110px; right:24px; z-index:9000;
+  background:var(--surf); border:1px solid var(--border2);
+  border-radius:14px; padding:12px 18px; font-size:13px;
+  box-shadow:0 20px 56px rgba(0,0,0,.55);
+  display:none; align-items:center; gap:9px; min-width:240px;
+  animation:slideUp .3s var(--ease);
+}
+.toast.show { display:flex; }
+.toast-bar {
+  position:absolute; bottom:0; left:0; height:2.5px;
+  background:linear-gradient(90deg,var(--gold3),var(--gold2));
+  border-radius:0 0 14px 14px; width:100%;
+  animation:shrink 3.5s linear;
+}
+@keyframes shrink { from{width:100%} to{width:0%} }
+
+/* ══════════════════════════════════════════════════
+   RESPONSIVE — MOBILE FIRST
+══════════════════════════════════════════════════ */
+@media(max-width:1100px) {
+  .hero h1 { font-size:60px; }
+  .hero,.sec,.lib-head { padding-left:32px; padding-right:32px; }
+  .kpi-grid { grid-template-columns:repeat(2,1fr); }
+  .adm-main { padding:24px; }
+}
+
+@media(max-width:860px) {
+  /* Auth */
+  .auth-card { grid-template-columns:1fr; max-width:440px; }
+  .auth-left { display:none; }
+  /* Nav */
+  nav { padding:0 20px; }
+  .nav-tabs { display:none; }
+  .hamburger { display:flex; }
+  /* Hero */
+  .hero { padding:56px 24px 48px; }
+  .hero h1 { font-size:46px; }
+  .hero-spines { display:none; }
+  .hero-desc { font-size:15px; }
+  /* Stats */
+  .stats-row { grid-template-columns:1fr 1fr; }
+  .stat-cell { padding:20px 24px; }
+  .stat-n { font-size:36px; }
+  /* Sections */
+  .sec { padding:36px 24px; }
+  .lib-head { padding:32px 24px 0; }
+  .lib-title { font-size:36px; }
+  /* Books */
+  .books-grid { grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; }
+  /* Pricing */
+  .plans { grid-template-columns:1fr; }
+  /* Admin */
+  .adm-wrap { grid-template-columns:1fr; }
+  .adm-side { position:static; height:auto; display:flex; gap:4px; flex-wrap:wrap; padding:12px; }
+  .adm-side-lbl { display:none; }
+  .form-row2 { grid-template-columns:1fr; }
+  .g2 { grid-template-columns:1fr; }
+  /* Modal */
+  .modal-inner { flex-direction:column; gap:18px; }
+  .modal-cov { width:100%; height:160px; }
+  /* Player */
+  .pl-main { flex-wrap:wrap; gap:12px; padding:12px 20px 10px; }
+  .pl-meta { flex:1; min-width:120px; }
+  .pl-viz { display:none; }
+  .pl-timeline { flex:0 0 100%; order:10; }
+  .pl-vol { display:none; }
+  .pl-ambient { padding:8px 20px 12px; }
+  /* G2 */
+  .g2 { grid-template-columns:1fr; }
+}
+
+@media(max-width:520px) {
+  .hero h1 { font-size:36px; }
+  .hero-btns { flex-direction:column; }
+  .btn-hero,.btn-ghost { text-align:center; }
+  .stats-row { grid-template-columns:1fr 1fr; }
+  .books-grid { grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; }
+  .auth-right { padding:36px 28px; }
+  .kpi-grid { grid-template-columns:1fr 1fr; }
+  .sec-title { font-size:26px; }
+  .pl-extras { gap:6px; }
+  .pl-speed { padding:4px 8px; font-size:10.5px; }
+  nav { height:56px; }
+  .mobile-nav { top:56px; }
+  .focus-inner { padding:32px 16px; }
+  .focus-amb-grid { gap:7px; }
+  .focus-amb-btn { min-width:68px; padding:11px 12px; }
+  .plans { gap:14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- BG Orbs -->
+<div class="orbs">
+  <div class="orb" style="width:700px;height:700px;top:-250px;right:-100px;animation-duration:20s"></div>
+  <div class="orb" style="width:450px;height:450px;bottom:-120px;left:40px;animation-duration:26s;animation-delay:-9s"></div>
+  <div class="orb" style="width:320px;height:320px;top:45%;left:35%;animation-duration:22s;animation-delay:-4s"></div>
+</div>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="loginScreen" class="screen active">
+  <div class="auth-card">
+    <div class="auth-left">
+      <div class="brand-mark">
+        <div class="name">MBSI<span class="dot">.</span>elibrary</div>
+        <div class="tagline">O'zbekiston · Elektron kutubxona</div>
+      </div>
+      <div class="auth-features">
+        <div class="af-item"><div class="af-icon">📖</div><div class="af-text"><b>Online mutolaa</b><span>Istalgan qurilmadan, istalgan vaqtda</span></div></div>
+        <div class="af-item"><div class="af-icon">🎧</div><div class="af-text"><b>Audiokitoblar</b><span>Haydash yoki yugurish paytida eshiting</span></div></div>
+        <div class="af-item"><div class="af-icon">🏆</div><div class="af-text"><b>Tanlovlar</b><span>O'qib, sovrinlar yuting</span></div></div>
+        <div class="af-item"><div class="af-icon">📥</div><div class="af-text"><b>Oflayn rejim</b><span>Internet yo'q joyda ham o'qing</span></div></div>
+      </div>
+      <div class="auth-numbers">
+        <div class="an"><div class="num">5K+</div><div class="lbl">Kitoblar</div></div>
+        <div class="an"><div class="num">120K</div><div class="lbl">O'quvchilar</div></div>
+        <div class="an"><div class="num">98%</div><div class="lbl">Mamnuniyat</div></div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-title">Xush kelibsiz</div>
+      <div class="auth-sub">Akkauntingizga kiring</div>
+      <div class="err-box" id="loginErr">Foydalanuvchi nomi yoki parol noto'g'ri</div>
+      <div class="field"><label>Login yoki Email</label><input id="loginEmail" placeholder="admin yoki email@…"></div>
+      <div class="field"><label>Parol</label><input id="loginPass" type="password" placeholder="••••••••"></div>
+      <button class="btn-primary" onclick="doLogin()">Kirish →</button>
+      <div class="sep"><span>yoki</span></div>
+      <button class="btn-secondary" onclick="googleLogin()">
+        <svg width="17" height="17" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Google orqali kirish
+      </button>
+      <div class="auth-foot">Akkaunt yo'qmi? <a onclick="showReg()">Ro'yxatdan o'ting</a></div>
+      <div class="hint-pill">💡 Demo: <strong>admin / admin</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ REGISTER ══════════════ -->
+<div id="registerScreen" class="screen" style="align-items:center;justify-content:center;padding:20px;background:var(--bg)">
+  <div class="auth-card" style="grid-template-columns:1fr;max-width:440px">
+    <div class="auth-right" style="padding:52px 44px">
+      <div style="text-align:center;margin-bottom:24px">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700">MBSI<span style="color:var(--gold)">.</span>elibrary</div>
+        <div style="color:var(--text3);font-size:13px;margin-top:4px">Yangi akkaunt yaratish</div>
+      </div>
+      <div class="field"><label>To'liq ism</label><input id="regName" placeholder="Ism Familiya"></div>
+      <div class="field"><label>Email</label><input id="regEmail" type="email" placeholder="email@example.com"></div>
+      <div class="field"><label>Parol</label><input id="regPass" type="password" placeholder="Kamida 8 ta belgi"></div>
+      <button class="btn-primary" onclick="doRegister()">Ro'yxatdan o'tish →</button>
+      <div class="sep"><span>yoki</span></div>
+      <button class="btn-secondary" onclick="googleLogin()">
+        <svg width="17" height="17" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Google orqali
+      </button>
+      <div class="auth-foot" style="margin-top:18px">Akkauntingiz bormi? <a onclick="showLogin()">Kirish</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ APP ══════════════ -->
+<div id="appScreen" class="screen">
+  <nav>
+    <div class="nav-brand" onclick="goPage('home')">
+      <div class="nav-logo-box">📚</div>
+      <span class="g-text">MBSI</span><span style="color:var(--gold);margin:0 1px">.</span><span class="g-text">elibrary</span>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab on" onclick="navTo(this,'home')">Bosh sahifa</button>
+      <button class="nav-tab" onclick="navTo(this,'books')">Kutubxona</button>
+      <button class="nav-tab" onclick="openFocus()">🎯 Focus</button>
+      <button class="nav-tab" id="mylibBtn" style="display:none" onclick="navTo(this,'mylib')">📂 Mutolaaxona</button>
+      <button class="nav-tab" id="actBtn" style="display:none" onclick="navTo(this,'activity')">📊 Faollik</button>
+      <button class="nav-tab" onclick="navTo(this,'pricing')">Tarif</button>
+      <button class="nav-tab" id="adminBtn" style="display:none" onclick="navTo(this,'admin')">⚙ Admin</button>
+    </div>
+    <div class="nav-end">
+      <div class="theme-tog" onclick="toggleTheme()"><div class="theme-knob" id="themeKnob">🌙</div></div>
+      <span class="prem-badge" id="premBadge">PREMIUM</span>
+      <div class="user-chip" onclick="doLogout()">
+        <div class="user-av" id="userAv">U</div>
+        <span class="uname" id="userNm">Foydalanuvchi</span>
+        <span style="font-size:10px;opacity:.5">↪</span>
+      </div>
+      <button class="hamburger" id="hamburger" onclick="toggleMobileNav()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile nav -->
+  <div class="mobile-nav" id="mobileNav">
+    <button class="nav-tab" onclick="mobileNavTo(this,'home')">🏠 Bosh sahifa</button>
+    <button class="nav-tab" onclick="mobileNavTo(this,'books')">📚 Kutubxona</button>
+    <button class="nav-tab" onclick="mobileOpenFocus()">🎯 Focus</button>
+    <button class="nav-tab" id="mobMylibBtn" style="display:none" onclick="mobileNavTo(this,'mylib')">📂 Mutolaaxona</button>
+    <button class="nav-tab" id="mobActBtn" style="display:none" onclick="mobileNavTo(this,'activity')">📊 Faollik</button>
+    <button class="nav-tab" onclick="mobileNavTo(this,'pricing')">💎 Tarif</button>
+    <button class="nav-tab" id="mobAdminBtn" style="display:none" onclick="mobileNavTo(this,'admin')">⚙ Admin</button>
+  </div>
+
+  <!-- HOME -->
+  <div id="homePage" class="page active">
+    <div class="hero">
+      <div class="hero-pill"><div class="pulse"></div>O'zbekistondagi yetakchi elektron kutubxona</div>
+      <h1>Bilim dunyasiga<br><em class="g-text">cheksiz kirish</em></h1>
+      <p class="hero-desc">5,000+ elektron kitob, audiokitob va videokitoblar sizni kutmoqda. Istalgan qurilmada, istalgan vaqtda.</p>
+      <div class="hero-btns">
+        <button class="btn-hero" onclick="navTo(qs('.nav-tab:nth-child(2)'),'books')">Kitoblarni ko'rish →</button>
+        <button class="btn-ghost" onclick="navTo(qs('.nav-tab:nth-child(6)'),'pricing')">Tarif rejalari</button>
+      </div>
+      <div class="hero-spines">
+        <div class="spine" style="height:160px"></div>
+        <div class="spine" style="height:210px;opacity:.7"></div>
+        <div class="spine" style="height:140px;opacity:.5"></div>
+        <div class="spine" style="height:185px;opacity:.3"></div>
+        <div class="spine" style="height:120px;opacity:.2"></div>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-cell"><div class="stat-n">5,000+</div><div class="stat-l">Elektron kitoblar</div></div>
+      <div class="stat-cell"><div class="stat-n">1,200+</div><div class="stat-l">Audiokitoblar</div></div>
+      <div class="stat-cell"><div class="stat-n">120K+</div><div class="stat-l">Faol o'quvchilar</div></div>
+      <div class="stat-cell"><div class="stat-n">98%</div><div class="stat-l">Mamnuniyat</div></div>
+    </div>
+    <div class="sec">
+      <div class="sec-head">
+        <div><div class="sec-title">🔥 Eng mashhur kitoblar</div><div class="sec-sub">Bu hafta eng ko'p o'qilganlar</div></div>
+        <button class="sec-more" onclick="navTo(qs('.nav-tab:nth-child(2)'),'books')">Barchasini ko'rish →</button>
+      </div>
+      <div class="books-grid" id="homeGrid"></div>
+    </div>
+    <div class="sec" style="background:var(--surf);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+      <div class="sec-head"><div><div class="sec-title">✨ Yangi qo'shilganlar</div><div class="sec-sub">So'nggi kitoblar</div></div></div>
+      <div class="books-grid" id="newGrid"></div>
+    </div>
+  </div>
+
+  <!-- BOOKS -->
+  <div id="booksPage" class="page">
+    <div class="lib-head">
+      <div class="lib-title">Kutubxona</div>
+      <div class="search-bar">
+        <span class="search-ic">🔍</span>
+        <input placeholder="Kitob nomi yoki muallif bo'yicha…" oninput="filterBooks(this.value)">
+        <span class="search-count" id="searchCount">16 ta kitob</span>
+      </div>
+      <div class="chips">
+        <div class="chip on" onclick="filterChip(this,'all')">Hammasi</div>
+        <div class="chip" onclick="filterChip(this,'free')">Bepul</div>
+        <div class="chip" onclick="filterChip(this,'premium')">Premium</div>
+        <div class="chip" onclick="filterChip(this,'fiction')">📖 Badiiy</div>
+        <div class="chip" onclick="filterChip(this,'science')">🔬 Ilmiy</div>
+        <div class="chip" onclick="filterChip(this,'history')">📜 Tarix</div>
+        <div class="chip" onclick="filterChip(this,'business')">💼 Biznes</div>
+        <div class="chip" onclick="filterChip(this,'psychology')">🧠 Psixologiya</div>
+      </div>
+    </div>
+    <div class="sec" style="padding-top:22px">
+      <div class="books-grid" id="allGrid"></div>
+    </div>
+  </div>
+
+  <!-- PRICING -->
+  <div id="pricingPage" class="page">
+    <div class="sec">
+      <div class="pricing-wrap">
+        <div class="pricing-hd">
+          <h2>Tarif rejangizni <em class="g-text">tanlang</em></h2>
+          <p>Istalgan vaqtda bekor qiling. Yashirin to'lovlar yo'q.</p>
+        </div>
+        <div class="plans">
+          <div class="plan-card">
+            <div class="plan-name">Mutolaa Bepul</div>
+            <div class="plan-price"><sup>so'm </sup>0</div>
+            <div class="plan-freq">Abadiy bepul</div>
+            <ul class="feat-list">
+              <li class="feat-row"><div class="fi y">✓</div>Online mutolaa</li>
+              <li class="feat-row"><div class="fi y">✓</div>Elektron kitoblarni yuklab olish</li>
+              <li class="feat-row"><div class="fi y">✓</div>Videokitob</li>
+              <li class="feat-row"><div class="fi y">✓</div>Tanlovlarda ishtirok etish</li>
+              <li class="feat-row"><div class="fi n">—</div>Audiokitobni yuklab olish</li>
+              <li class="feat-row"><div class="fi n">—</div>Sizning faolligingiz</li>
+              <li class="feat-row"><div class="fi n">—</div>Mutolaaxonam</li>
+              <li class="feat-row"><div class="fi n">—</div>Premium kitoblar</li>
+              <li class="feat-row"><div class="fi n">—</div>Kitob bo'yicha quiz</li>
+            </ul>
+            <button class="plan-btn free" onclick="choosePlan('free')">Bepul boshlash</button>
+          </div>
+          <div class="plan-card pro">
+            <div class="plan-rec">TAVSIYA</div>
+            <div class="plan-name g">Mutolaa Premium</div>
+            <div class="plan-price g-text"><sup>so'm </sup>49,900</div>
+            <div class="plan-freq">Oyiga · Hoziroq bekor qiling</div>
+            <ul class="feat-list">
+              <li class="feat-row"><div class="fi y">✓</div>Online mutolaa</li>
+              <li class="feat-row"><div class="fi y">✓</div>Elektron kitoblarni yuklab olish</li>
+              <li class="feat-row"><div class="fi y">✓</div>Videokitob</li>
+              <li class="feat-row"><div class="fi y">✓</div>Tanlovlarda ishtirok etish</li>
+              <li class="feat-row"><div class="fi y">✓</div>Audiokitobni yuklab olish</li>
+              <li class="feat-row"><div class="fi y">✓</div>Sizning faolligingiz</li>
+              <li class="feat-row"><div class="fi y">✓</div>Mutolaaxonam</li>
+              <li class="feat-row"><div class="fi y">✓</div>Premium kitoblar</li>
+              <li class="feat-row"><div class="fi y">✓</div>Kitob bo'yicha quiz</li>
+            </ul>
+            <button class="plan-btn prem" onclick="choosePlan('premium')">Premium olish — 49,900 so'm/oy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MYLIB -->
+  <div id="mylibPage" class="page">
+    <div class="lib-head">
+      <div class="lib-title">📂 Mutolaaxona</div>
+      <div style="color:var(--text2);font-size:14px;margin-bottom:24px">Saqlangan va o'qilayotgan kitoblar</div>
+    </div>
+    <div class="sec" style="padding-top:8px">
+      <div class="sec-head"><div><div class="sec-title">O'qilayotganlar</div><div class="sec-sub">Davom ettirilishi kerak</div></div></div>
+      <div class="mylib-grid" id="mylibGrid"></div>
+      <div style="margin-top:36px">
+        <div class="sec-head"><div><div class="sec-title">Saqlangan</div><div class="sec-sub">Keyinroq o'qish uchun</div></div></div>
+        <div class="mylib-grid" id="savedGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVITY -->
+  <div id="activityPage" class="page">
+    <div class="lib-head">
+      <div class="lib-title">📊 Mening faolligim</div>
+      <div style="color:var(--text2);font-size:14px;margin-bottom:24px">O'qish statistikasi va yutuqlar</div>
+    </div>
+    <div class="sec" style="padding-top:8px">
+      <div class="act-grid">
+        <div class="act-card"><div class="act-ic">📖</div><div class="act-val">47</div><div class="act-lbl">O'qilgan kitoblar</div></div>
+        <div class="act-card"><div class="act-ic">⏱</div><div class="act-val">128</div><div class="act-lbl">Soat o'qilgan</div></div>
+        <div class="act-card"><div class="act-ic">🔥</div><div class="act-val">23</div><div class="act-lbl">Kun ketma-ket</div></div>
+        <div class="act-card"><div class="act-ic">🎯</div><div class="act-val">15</div><div class="act-lbl">Focus sessiyalar</div></div>
+        <div class="act-card"><div class="act-ic">🏆</div><div class="act-val">8</div><div class="act-lbl">Quiz yutdi</div></div>
+        <div class="act-card"><div class="act-ic">🎧</div><div class="act-val">32</div><div class="act-lbl">Audio soat</div></div>
+      </div>
+      <div class="chart-wrap" style="margin-bottom:18px">
+        <div class="chart-ttl">📅 O'qish faolligi (84 kun)</div>
+        <div class="chart-sub">Rang qoynqligi = faollik darajasi</div>
+        <div class="streak-grid" id="streakGrid"></div>
+        <div style="display:flex;align-items:center;gap:5px;margin-top:10px;font-size:11px;color:var(--text3)">
+          <span>Kam</span>
+          <div style="width:12px;height:12px;border-radius:3px;background:var(--border)"></div>
+          <div style="width:12px;height:12px;border-radius:3px;background:rgba(197,148,62,.25)"></div>
+          <div style="width:12px;height:12px;border-radius:3px;background:rgba(197,148,62,.55)"></div>
+          <div style="width:12px;height:12px;border-radius:3px;background:rgba(197,148,62,1)"></div>
+          <span>Ko'p</span>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-ttl">🏅 Yutuqlar</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:11px;margin-top:14px" id="achGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="adminPage" class="page">
+    <div class="adm-wrap">
+      <div class="adm-side">
+        <div class="adm-side-lbl">Asosiy</div>
+        <button class="adm-btn on" onclick="admTab(this,'dash')">📊 Dashboard</button>
+        <button class="adm-btn" onclick="admTab(this,'addBk')">➕ Kitob qo'shish</button>
+        <button class="adm-btn" onclick="admTab(this,'mngBk')">📚 Kitoblar</button>
+        <div class="adm-side-lbl">Tahlil</div>
+        <button class="adm-btn" onclick="admTab(this,'topBk')">🏆 Top kitoblar</button>
+        <button class="adm-btn" onclick="admTab(this,'vipUsr')">👑 VIP foydalanuvchilar</button>
+        <button class="adm-btn" onclick="admTab(this,'allUsr')">👥 Barcha foydalanuvchilar</button>
+      </div>
+      <div class="adm-main">
+
+        <div id="dashTab" class="adm-tab">
+          <div class="adm-pg-title">Dashboard</div>
+          <div class="adm-pg-sub">Xush kelibsiz, Admin · Bugungi ko'rsatkichlar</div>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-lbl">👥 Foydalanuvchilar</div><div class="kpi-val">1,247</div><div class="kpi-trend">↑ +23 bu hafta</div></div>
+            <div class="kpi"><div class="kpi-lbl">👑 Premium</div><div class="kpi-val">384</div><div class="kpi-trend">↑ +12 bu oyda</div></div>
+            <div class="kpi"><div class="kpi-lbl">📚 Jami kitoblar</div><div class="kpi-val" id="admBkCnt">16</div><div class="kpi-trend">↑ yangi qo'shildi</div></div>
+            <div class="kpi"><div class="kpi-lbl">💰 Oylik daromad</div><div class="kpi-val">19.1M</div><div class="kpi-trend">so'm/oy</div></div>
+          </div>
+          <div class="g2" style="margin-bottom:18px">
+            <div class="chart-wrap">
+              <div class="chart-ttl">📈 Foydalanuvchilar o'sishi</div>
+              <div class="chart-sub">So'nggi 7 oy</div>
+              <svg viewBox="0 0 500 150" height="150" width="100%" style="overflow:visible">
+                <defs><linearGradient id="grd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(197,148,62,.25)"/><stop offset="100%" stop-color="rgba(197,148,62,0)"/></linearGradient></defs>
+                <path d="M10,130 C70,118 110,100 170,82 S275,56 335,40 S430,22 490,10" stroke="#c5943e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M10,130 C70,118 110,100 170,82 S275,56 335,40 S430,22 490,10 L490,148 L10,148Z" fill="url(#grd)"/>
+                <circle cx="10" cy="130" r="4" fill="#c5943e"/><circle cx="90" cy="112" r="4" fill="#c5943e"/>
+                <circle cx="170" cy="82" r="4" fill="#c5943e"/><circle cx="255" cy="64" r="4" fill="#c5943e"/>
+                <circle cx="335" cy="40" r="4" fill="#c5943e"/><circle cx="412" cy="24" r="4" fill="#c5943e"/>
+                <circle cx="490" cy="10" r="4" fill="#c5943e"/>
+              </svg>
+            </div>
+            <div class="chart-wrap">
+              <div class="chart-ttl">📊 Oylik faollik</div>
+              <div class="chart-sub">O'qishlar soni</div>
+              <div style="display:flex;align-items:flex-end;gap:6px;height:120px;padding-bottom:20px">
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end"><div style="width:100%;height:52%;background:linear-gradient(to top,var(--gold3),var(--gold2));border-radius:4px 4px 0 0"></div><div style="font-size:9px;color:var(--text3)">Avg</div></div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end"><div style="width:100%;height:64%;background:linear-gradient(to top,var(--gold3),var(--gold2));border-radius:4px 4px 0 0"></div><div style="font-size:9px;color:var(--text3)">Okt</div></div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end"><div style="width:100%;height:75%;background:linear-gradient(to top,var(--gold3),var(--gold2));border-radius:4px 4px 0 0"></div><div style="font-size:9px;color:var(--text3)">Noy</div></div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end"><div style="width:100%;height:69%;background:linear-gradient(to top,var(--gold3),var(--gold2));border-radius:4px 4px 0 0"></div><div style="font-size:9px;color:var(--text3)">Dek</div></div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end"><div style="width:100%;height:83%;background:linear-gradient(to top,var(--gold3),var(--gold2));border-radius:4px 4px 0 0"></div><div style="font-size:9px;color:var(--text3)">Yan</div></div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end"><div style="width:100%;height:91%;background:linear-gradient(to top,var(--gold3),var(--gold2));border-radius:4px 4px 0 0"></div><div style="font-size:9px;color:var(--text3)">Feb</div></div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end"><div style="width:100%;height:100%;background:linear-gradient(to top,var(--gold3),var(--gold2));border-radius:4px 4px 0 0"></div><div style="font-size:9px;color:var(--text3)">Mar</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="g2">
+            <div class="chart-wrap">
+              <div class="chart-ttl">💳 Tarif taqsimoti</div>
+              <div style="margin-top:16px;display:flex;flex-direction:column;gap:14px">
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="color:var(--text2)">Bepul foydalanuvchilar</span><span style="color:var(--text3)">863 (69%)</span></div>
+                  <div style="background:var(--surf3);border-radius:100px;height:7px"><div style="width:69%;background:var(--border2);border-radius:100px;height:100%"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="color:var(--text2)">Premium abonentlar</span><span style="color:var(--gold2)">384 (31%)</span></div>
+                  <div style="background:var(--surf3);border-radius:100px;height:7px"><div style="width:31%;background:linear-gradient(90deg,var(--gold3),var(--gold2));border-radius:100px;height:100%"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <div class="chart-ttl">🌟 Kategoriyalar</div>
+              <div style="margin-top:13px;display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;justify-content:space-between;font-size:13px"><span>📖 Badiiy adabiyot</span><span style="color:var(--gold2);font-family:'JetBrains Mono',monospace">42%</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:13px"><span>🔬 Ilmiy-ommabop</span><span style="color:var(--gold2);font-family:'JetBrains Mono',monospace">28%</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:13px"><span>📜 Tarix</span><span style="color:var(--gold2);font-family:'JetBrains Mono',monospace">18%</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:13px"><span>💼 Biznes</span><span style="color:var(--gold2);font-family:'JetBrains Mono',monospace">12%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="addBkTab" class="adm-tab" style="display:none">
+          <div class="adm-pg-title">Kitob qo'shish</div>
+          <div class="adm-pg-sub">Yangi kitob ma'lumotlarini kiriting</div>
+          <div class="adm-form-card">
+            <div class="form-row2">
+              <div class="fg"><label>Kitob nomi *</label><input id="bkTitle" placeholder="Masalan: O'tkan kunlar"></div>
+              <div class="fg"><label>Muallif *</label><input id="bkAuthor" placeholder="Masalan: Abdulla Qodiriy"></div>
+            </div>
+            <div class="form-row2">
+              <div class="fg"><label>Nashr yili</label><input id="bkYear" type="number" placeholder="2024" min="1800" max="2030"></div>
+              <div class="fg"><label>Tarif</label><select id="bkPlan"><option value="free">🆓 Bepul</option><option value="premium">👑 Premium</option></select></div>
+            </div>
+            <div class="form-row2">
+              <div class="fg"><label>Kategoriya</label><select id="bkCat"><option value="fiction">📖 Badiiy</option><option value="science">🔬 Ilmiy</option><option value="history">📜 Tarix</option><option value="business">💼 Biznes</option><option value="psychology">🧠 Psixologiya</option><option value="children">👶 Bolalar</option></select></div>
+              <div class="fg"><label>Sahifalar</label><input id="bkPages" type="number" placeholder="320"></div>
+            </div>
+            <div class="fg"><label>Tavsif</label><textarea id="bkDesc" rows="3" placeholder="Kitob haqida qisqacha..."></textarea></div>
+            <div class="form-row2">
+              <div class="fg">
+                <label>Muqova rasmi</label>
+                <div class="drop-z" onclick="document.getElementById('bkCoverFile').click()">
+                  <div class="drop-ic">🖼️</div>
+                  <div class="drop-txt"><span>Rasm yuklash</span> yoki tashlang</div>
+                  <div class="drop-hint">PNG, JPG · max 5MB</div>
+                </div>
+                <input type="file" id="bkCoverFile" accept="image/*" style="display:none" onchange="prevCover(this)">
+                <div class="cover-prev" id="coverPrev"><img id="coverPrevImg"><div style="font-size:11px;color:var(--text2)" id="coverPrevInfo"></div></div>
+              </div>
+              <div class="fg">
+                <label>PDF fayl</label>
+                <div class="drop-z" onclick="document.getElementById('bkPdfFile').click()">
+                  <div class="drop-ic">📄</div>
+                  <div class="drop-txt"><span>PDF yuklash</span> yoki tashlang</div>
+                  <div class="drop-hint">PDF · max 50MB</div>
+                </div>
+                <input type="file" id="bkPdfFile" accept=".pdf" style="display:none" onchange="setPdf(this)">
+                <div class="pdf-ok" id="pdfReady"></div>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn-primary" style="width:auto;padding:12px 30px;border-radius:11px;font-size:14px" onclick="addBook()">✓ Qo'shish</button>
+              <button class="btn-cancel" onclick="clearForm()">Tozalash</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="mngBkTab" class="adm-tab" style="display:none">
+          <div class="adm-pg-title">Kitoblarni boshqarish</div>
+          <div class="adm-pg-sub">Barcha kitoblar ro'yxati</div>
+          <div style="background:var(--surf);border:1px solid var(--border);border-radius:18px;overflow:hidden;overflow-x:auto">
+            <table class="data-tbl">
+              <thead><tr><th>Muqova</th><th>Nomi</th><th>Muallif</th><th>Yil</th><th>Tarif</th><th>Ko'rishlar</th><th></th></tr></thead>
+              <tbody id="admBkBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="topBkTab" class="adm-tab" style="display:none">
+          <div class="adm-pg-title">Top kitoblar</div>
+          <div class="adm-pg-sub">Eng ko'p o'qilgan kitoblar reytingi</div>
+          <div id="topBkCon"></div>
+        </div>
+
+        <div id="vipUsrTab" class="adm-tab" style="display:none">
+          <div class="adm-pg-title">VIP foydalanuvchilar</div>
+          <div class="adm-pg-sub">Premium abonentlar</div>
+          <div>
+            <div class="vip-row"><div class="vip-av">AA</div><div class="vip-nfo"><div class="vip-nm">Azizbek Abdullayev</div><div class="vip-em">azizbek@gmail.com</div></div><span class="vip-tag">PREMIUM</span></div>
+            <div class="vip-row"><div class="vip-av">NK</div><div class="vip-nfo"><div class="vip-nm">Nilufar Karimova</div><div class="vip-em">nilufar@mail.ru</div></div><span class="vip-tag">PREMIUM</span></div>
+            <div class="vip-row"><div class="vip-av">JT</div><div class="vip-nfo"><div class="vip-nm">Jasur Toshmatov</div><div class="vip-em">jasur@yandex.ru</div></div><span class="vip-tag">PREMIUM</span></div>
+            <div class="vip-row"><div class="vip-av">SR</div><div class="vip-nfo"><div class="vip-nm">Sarvinoz Ruziyeva</div><div class="vip-em">sarvinoz@gmail.com</div></div><span class="vip-tag">PREMIUM</span></div>
+            <div class="vip-row"><div class="vip-av">MH</div><div class="vip-nfo"><div class="vip-nm">Mansur Holiqov</div><div class="vip-em">mansur@inbox.uz</div></div><span class="vip-tag">PREMIUM</span></div>
+          </div>
+        </div>
+
+        <div id="allUsrTab" class="adm-tab" style="display:none">
+          <div class="adm-pg-title">Barcha foydalanuvchilar</div>
+          <div class="adm-pg-sub">Ro'yxatdan o'tgan foydalanuvchilar</div>
+          <div style="background:var(--surf);border:1px solid var(--border);border-radius:18px;overflow:hidden;overflow-x:auto">
+            <table class="data-tbl">
+              <thead><tr><th>Ism</th><th>Email</th><th>Tarif</th><th>Qo'shilgan</th><th>Holat</th></tr></thead>
+              <tbody>
+                <tr><td>Azizbek Abdullayev</td><td>azizbek@gmail.com</td><td><span class="pill-prem">PREMIUM</span></td><td>15 Yan 2025</td><td><span class="live-dot"><span class="ld"></span>Faol</span></td></tr>
+                <tr><td>Nilufar Karimova</td><td>nilufar@mail.ru</td><td><span class="pill-prem">PREMIUM</span></td><td>3 Avg 2024</td><td><span class="live-dot"><span class="ld"></span>Faol</span></td></tr>
+                <tr><td>Zafar Yusupov</td><td>zafar@gmail.com</td><td><span class="pill-free">BEPUL</span></td><td>22 Feb 2025</td><td><span class="live-dot"><span class="ld"></span>Faol</span></td></tr>
+                <tr><td>Madina Ergasheva</td><td>madina@yandex.ru</td><td><span class="pill-free">BEPUL</span></td><td>1 Mar 2025</td><td><span class="live-dot"><span class="ld"></span>Faol</span></td></tr>
+                <tr><td>Sarvinoz Ruziyeva</td><td>sarvinoz@gmail.com</td><td><span class="pill-prem">PREMIUM</span></td><td>10 Iyl 2024</td><td><span class="live-dot"><span class="ld"></span>Faol</span></td></tr>
+                <tr><td>Bobur Mirzayev</td><td>bobur@gmail.com</td><td><span class="pill-free">BEPUL</span></td><td>28 Feb 2025</td><td><span class="live-dot"><span class="ld"></span>Faol</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- READING SCREEN -->
+<div id="readScreen" class="screen">
+  <div class="read-bar">
+    <button class="btn-ghost" style="padding:7px 16px;font-size:13px;border-radius:10px" onclick="closeRead()">← Orqaga</button>
+    <div class="read-title-sm" id="readTitleSm"></div>
+    <div style="margin-left:auto"><div class="theme-tog" onclick="toggleTheme()"><div class="theme-knob" id="themeKnob2">🌙</div></div></div>
+  </div>
+  <div class="read-body">
+    <div class="read-h1" id="readH1"></div>
+    <div class="read-auth" id="readAuth"></div>
+    <p id="readP"></p>
+    <p class="read-note">— Bu namuna sahifa. Haqiqiy ilovada PDF ko'ruvchi integratsiya qilinadi.</p>
+  </div>
+</div>
+
+<!-- ══════════════ AUDIO PLAYER ══════════════ -->
+<div class="player" id="player">
+  <div class="player-shell">
+    <div class="pl-seek" id="plSeek" onclick="seekAudio(event,'top')">
+      <div class="pl-seek-fill" id="plSeekFill"></div>
+    </div>
+    <div class="pl-main">
+      <div class="pl-art" id="plArt">🎧</div>
+      <div class="pl-meta">
+        <div class="pl-track" id="plTitle">Kitob nomi</div>
+        <div class="pl-artist">
+          <span id="plAuth">Muallif</span>
+          <button class="pl-bookmark" id="plBookmark" onclick="toggleSave()">🔖</button>
+        </div>
+      </div>
+      <div class="pl-viz stopped" id="plViz">
+        <span class="vb"></span><span class="vb"></span><span class="vb"></span>
+        <span class="vb"></span><span class="vb"></span><span class="vb"></span><span class="vb"></span>
+      </div>
+      <div class="pl-ctrls">
+        <button class="pl-cb" onclick="audioSkip(-15)" title="-15s">⏮ 15</button>
+        <button class="pl-play" id="plPlay" onclick="togglePlay()">▶</button>
+        <button class="pl-cb" onclick="audioSkip(15)" title="+15s">15 ⏭</button>
+      </div>
+      <div class="pl-timeline">
+        <span class="pl-t" id="plCurr">0:00</span>
+        <div class="pl-bar" id="plBar" onclick="seekAudio(event,'bar')">
+          <div class="pl-bar-fill" id="plBarFill"></div>
+        </div>
+        <span class="pl-t r" id="plDur">8:00</span>
+      </div>
+      <div class="pl-extras">
+        <button class="pl-speed" id="plSpeedBtn" onclick="cycleSpeed()">1×</button>
+        <div class="pl-vol">
+          <span class="pl-vol-ic" id="plVolIc" onclick="toggleMute()">🔊</span>
+          <div class="pl-vol-bar" id="plVolBar" onclick="setVolume(event)">
+            <div class="pl-vol-fill" id="plVolFill"></div>
+          </div>
+        </div>
+        <button class="pl-close" onclick="closeAudio()">✕</button>
+      </div>
+    </div>
+    <div class="pl-ambient" id="plAmbient">
+      <span class="pl-amb-lbl">🌿 Ambient:</span>
+      <div class="amb-pill" onclick="toggleAmb(this,'rain')">🌧 Yomg'ir</div>
+      <div class="amb-pill" onclick="toggleAmb(this,'forest')">🌲 O'rmon</div>
+      <div class="amb-pill" onclick="toggleAmb(this,'ocean')">🌊 Dengiz</div>
+      <div class="amb-pill" onclick="toggleAmb(this,'cafe')">☕ Kafé</div>
+      <div class="amb-pill" onclick="toggleAmb(this,'fire')">🔥 Olov</div>
+      <div class="amb-pill" onclick="toggleAmb(this,'white')">🤍 Oq shovqin</div>
+    </div>
+  </div>
+</div>
+
+<!-- FOCUS OVERLAY -->
+<div class="focus-overlay" id="focusOverlay">
+  <div class="focus-bg">
+    <div class="focus-orb" style="width:550px;height:550px;top:-160px;right:-80px;animation:orbDrift 20s ease-in-out infinite"></div>
+    <div class="focus-orb" style="width:380px;height:380px;bottom:-100px;left:40px;animation:orbDrift 24s ease-in-out infinite;animation-delay:-7s"></div>
+  </div>
+  <button class="focus-close" onclick="closeFocus()">✕ Yopish</button>
+  <div class="focus-inner">
+    <div class="focus-lbl">🎯 FOCUS SESSION</div>
+    <div class="focus-ring-wrap">
+      <canvas id="focusCanvas" width="200" height="200" style="position:absolute;inset:0"></canvas>
+      <div class="focus-ring-center">
+        <div class="focus-timer" id="focusDisp">25:00</div>
+        <div class="focus-timer-sub" id="focusSub">Tayyor</div>
+      </div>
+    </div>
+    <div class="focus-sessions" id="focusDots">
+      <div class="fs-dot" id="fd0"></div>
+      <div class="fs-dot" id="fd1"></div>
+      <div class="fs-dot" id="fd2"></div>
+      <div class="fs-dot" id="fd3"></div>
+    </div>
+    <div class="focus-presets">
+      <button class="focus-preset on" onclick="setFocusTime(25,this)">25 min</button>
+      <button class="focus-preset" onclick="setFocusTime(45,this)">45 min</button>
+      <button class="focus-preset" onclick="setFocusTime(60,this)">60 min</button>
+      <button class="focus-preset" onclick="setFocusTime(90,this)">90 min</button>
+    </div>
+    <div class="focus-ctrls">
+      <button class="focus-start" id="focusStartBtn" onclick="toggleFocus()">▶ Boshlash</button>
+      <button class="focus-reset" onclick="resetFocus()">↺ Qayta</button>
+    </div>
+    <div>
+      <div class="focus-amb-ttl">Fon ovozlari</div>
+      <div class="focus-amb-grid">
+        <div class="focus-amb-btn" onclick="toggleFocusAmb(this,'rain')" data-famb="rain"><div class="focus-amb-icon">🌧</div><div class="focus-amb-name">Yomg'ir</div></div>
+        <div class="focus-amb-btn" onclick="toggleFocusAmb(this,'forest')" data-famb="forest"><div class="focus-amb-icon">🌲</div><div class="focus-amb-name">O'rmon</div></div>
+        <div class="focus-amb-btn" onclick="toggleFocusAmb(this,'ocean')" data-famb="ocean"><div class="focus-amb-icon">🌊</div><div class="focus-amb-name">Dengiz</div></div>
+        <div class="focus-amb-btn" onclick="toggleFocusAmb(this,'cafe')" data-famb="cafe"><div class="focus-amb-icon">☕</div><div class="focus-amb-name">Kafé</div></div>
+        <div class="focus-amb-btn" onclick="toggleFocusAmb(this,'fire')" data-famb="fire"><div class="focus-amb-icon">🔥</div><div class="focus-amb-name">Olov</div></div>
+        <div class="focus-amb-btn" onclick="toggleFocusAmb(this,'white')" data-famb="white"><div class="focus-amb-icon">🤍</div><div class="focus-amb-name">Oq shovqin</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ OVERLAY -->
+<div class="overlay" id="quizOverlay">
+  <div class="quiz-modal">
+    <div class="quiz-inner">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px">
+        <div>
+          <div class="quiz-hd" id="quizTitle">Quiz</div>
+          <div class="quiz-sub" id="quizBook"></div>
+        </div>
+        <button class="modal-x" onclick="closeQuiz()">✕</button>
+      </div>
+      <div class="quiz-prog" id="quizProg"></div>
+      <div id="quizBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="bookModal">
+  <div class="modal">
+    <div class="modal-top-bar"><button class="modal-x" onclick="closeModal()">✕</button></div>
+    <div class="modal-inner">
+      <div class="modal-cov" id="mCov"></div>
+      <div style="flex:1">
+        <div class="modal-h2" id="mTit"></div>
+        <div class="modal-auth" id="mAut"></div>
+        <div class="modal-pills" id="mPills"></div>
+        <div class="modal-desc" id="mDesc"></div>
+        <div class="modal-acts">
+          <button class="mact-read" id="mReadBtn" onclick="openRead()">📖 O'qishni boshlash</button>
+          <button class="mact-audio" id="mAudioBtn" onclick="openAudio()">🎧 Tinglash</button>
+          <button class="mact-icon" id="mSaveBtn" onclick="saveBook()" title="Saqlash">🔖</button>
+          <button class="mact-icon" id="mQuizBtn" onclick="openQuiz()" style="display:none" title="Quiz">🧩</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="toastMsg"></span><div class="toast-bar" id="toastBar"></div></div>
+
+<!-- ══════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ── DATA ── */
+const BOOKS = [
+  {id:1,title:"O'tkan kunlar",author:"Abdulla Qodiriy",year:1926,plan:"free",cat:"fiction",pages:368,desc:"O'zbek adabiyotining durdonasi — Otabek va Kumushning muhabbat qissasi. O'tgan asrning boshlarida Toshkentda bo'lib o'tadigan bu roman o'zbek milliy ongining uyg'onishini aks ettiradi.",views:15420,cv:"cv1",ic:"📖",isNew:false},
+  {id:2,title:"Mehrobdan chayon",author:"Abdulla Qodiriy",year:1929,plan:"free",cat:"fiction",pages:412,desc:"Insoniy his-tuyg'ular, sevgi, hasad va xiyonat haqida roman. Anvar va Robiyaning fojiaviy muhabbati orqali jamiyat tanqidi berilgan.",views:12300,cv:"cv2",ic:"🌹",isNew:false},
+  {id:3,title:"Kecha va kunduz",author:"Cho'lpon",year:1936,plan:"premium",cat:"fiction",pages:298,desc:"O'zbek adabiyotida modernizm namunasi. Zebi va Akbar obrazlari orqali davr jamiyati tanqidi berilgan.",views:9800,cv:"cv3",ic:"🌙",isNew:false},
+  {id:4,title:"Sarob",author:"Abdulla Qahhor",year:1943,plan:"free",cat:"fiction",pages:256,desc:"Noto'g'ri yo'l tanlash va uning oqibatlari. Majid obrazi orqali berilgan ta'limiy va ruhiy psixologik roman.",views:8900,cv:"cv4",ic:"💫",isNew:false},
+  {id:5,title:"Ikki eshik orasi",author:"O'tkir Hoshimov",year:1994,plan:"free",cat:"fiction",pages:328,desc:"Urush davri va undan keyingi hayot haqida. Bir oilaning taqdiri orqali butun bir avlodning fojiasi tasvirlangan.",views:11200,cv:"cv5",ic:"🚪",isNew:false},
+  {id:6,title:"Daftar hoshiyasidagi bitiklar",author:"O'tkir Hoshimov",year:1987,plan:"free",cat:"fiction",pages:184,desc:"Qisqa hikoyalar va novellalar to'plami. Oddiy hayot lavhalarida chuqur falsafiy ma'no.",views:7800,cv:"cv6",ic:"📝",isNew:false},
+  {id:7,title:"Ulug'bek xazinasi",author:"Odil Yoqubov",year:1973,plan:"premium",cat:"history",pages:486,desc:"Temuriylar davri haqida tarixiy roman. Ulug'bek va uning ilmiy kashfiyotlari, hayoti va fojiaviy qismati.",views:13500,cv:"cv7",ic:"🏛️",isNew:false},
+  {id:8,title:"Adolat manzili",author:"Said Ahmad",year:1980,plan:"free",cat:"fiction",pages:312,desc:"Qishloq hayotining o'ziga xos tasvirlanishi. Kolxoz davri odamlarining hayot tarzi va qismati.",views:6200,cv:"cv8",ic:"⚖️",isNew:false},
+  {id:9,title:"Yulduzli tunlar",author:"Pirimqul Qodirov",year:1978,plan:"premium",cat:"history",pages:592,desc:"Bobur Mirzo hayoti va ijodi haqida buyuk tarixiy roman. Temuriylarning so'nggi davri va Boburning Hindistonga safari.",views:14700,cv:"cv9",ic:"⭐",isNew:false},
+  {id:10,title:"Iqtisodiyot asoslari",author:"N.Mansurov",year:2020,plan:"premium",cat:"science",pages:448,desc:"Zamonaviy iqtisodiyot nazariyalari, makro va mikroiqtisodiyot. Talabalar va o'qituvchilar uchun mo'ljallangan darslik.",views:7200,cv:"cv10",ic:"📊",isNew:false},
+  {id:11,title:"Psixologiya kirish kursi",author:"D.Nazarov",year:2022,plan:"free",cat:"science",pages:380,desc:"Inson psixologiyasi va xulq-atvoriga kirish. Freyd, Jung va zamonaviy psixologiya oqimlari.",views:8400,cv:"cv1",ic:"🧠",isNew:true},
+  {id:12,title:"Alisher Navoiy hayoti",author:"V.Zohidov",year:1968,plan:"free",cat:"history",pages:512,desc:"O'zbek adabiyotining buyuk vakili Alisher Navoiy hayoti, asarlari va ijtimoiy faoliyati haqida.",views:9100,cv:"cv2",ic:"✍️",isNew:false},
+  {id:13,title:"Marketing strategiyalari",author:"P.Umarov",year:2023,plan:"premium",cat:"business",pages:298,desc:"Zamonaviy marketing, raqamli marketing va ijtimoiy tarmoqlar strategiyalari. Real misollar bilan.",views:5600,cv:"cv3",ic:"📈",isNew:true},
+  {id:14,title:"Inson omili",author:"D.Karimov",year:2021,plan:"free",cat:"psychology",pages:264,desc:"Ish joyida muloqot, liderlik va motivatsiya. Ko'pchilik o'qiyotgan eng qiziqarli psixologiya kitoblaridan biri.",views:10300,cv:"cv4",ic:"🤝",isNew:false},
+  {id:15,title:"Zamonaviy fizika",author:"H.Rahimov",year:2019,plan:"premium",cat:"science",pages:520,desc:"Kvant fizikasi, nisbiylik nazariyasi va zamonaviy fizika kashfiyotlari haqida ilmiy-ommabop kitob.",views:4800,cv:"cv5",ic:"⚛️",isNew:false},
+  {id:16,title:"O'zbek tarixi",author:"B.Ahmedov",year:2015,plan:"free",cat:"history",pages:640,desc:"Qadimgi zamonlardan bugungi kunga qadar O'zbekiston tarixi. Ilmiy va tushunarli tarzda yozilgan.",views:11800,cv:"cv6",ic:"🏺",isNew:true},
+];
+let data = [...BOOKS];
+
+const QUIZDATA = {
+  1:[
+    {q:"O'tkan kunlar romanining asosiy qahramoni kim?",opts:["Otabek","Kumush","Xasanali","Yusufbek hoji"],a:0},
+    {q:"Roman qaysi shahar voqealarini tasvirlaydi?",opts:["Samarqand","Toshkent","Buxoro","Namangan"],a:1},
+    {q:"Abdulla Qodiriy qaysi yili tug'ilgan?",opts:["1894","1900","1912","1886"],a:0},
+    {q:"Roman qaysi yili yozilgan?",opts:["1910","1922","1926","1930"],a:2},
+    {q:"Romandagi muhabbat qissasi kimlar orasida?",opts:["Otabek va Kumush","Anvar va Robiya","Zebi va Akbar","Majid va Nodira"],a:0},
+  ],
+  default:[
+    {q:"Bu kitob qaysi janrga kiradi?",opts:["Roman","Hikoya","She'r","Esse"],a:0},
+    {q:"Muallif qaysi davr adabiyotining vakili?",opts:["XIX asr","XX asr","XXI asr","XVIII asr"],a:1},
+    {q:"Kitobning asosiy mavzusi nima?",opts:["Sevgi va sadoqat","Urush va tinchlik","Ilm va ta'lim","Tabiat va inson"],a:0},
+    {q:"Kitob qaysi tilda yozilgan?",opts:["O'zbek tilida","Rus tilida","Ingliz tilida","Fors tilida"],a:0},
+  ]
+};
+
+/* ── STATE ── */
+let user = null, curBook = null;
+let savedBooks = new Set(), readingBooks = new Map();
+let quizIdx=0, quizScore=0, quizQs=[], quizDone=false;
+
+/* ── AUDIO ENGINE ── */
+let audioCtx = null, masterGain = null;
+let bookTones = [];
+let simDur=480, simOff=0, simStart=0, isPlaying=false;
+let audioVol=0.7, muted=false;
+const speeds=[0.75,1,1.25,1.5,2]; let speedIdx=1; let playSpeed=1;
+let rafId=null;
+
+/* Ambient */
+const ambSounds = {};
+let sharedAmbCtx = null;
+
+/* Focus */
+let focusTotalSecs=25*60, focusRemain=25*60, focusRunning=false;
+let focusInterval=null, focusSessions=0;
+const focusAmbs = {};
+
+/* ── HELPERS ── */
+const $ = id => document.getElementById(id);
+const qs = sel => document.querySelector(sel);
+const upd = (id,v) => { const e=$(id); if(e) e.textContent=v; };
+const fmt = n => n>=1000 ? (n/1000).toFixed(1)+'K' : n;
+const fmtT = s => { s=Math.floor(s); return Math.floor(s/60)+':'+(s%60<10?'0':'')+(s%60); };
+const catLbl = c=>({fiction:'📖 Badiiy',science:'🔬 Ilmiy',history:'📜 Tarix',business:'💼 Biznes',psychology:'🧠 Psixologiya',children:'👶 Bolalar'}[c]||c);
+
+/* ── THEME ── */
+const THEME_KEY='mbsi_theme_v2';
+function initTheme(){ setTheme(localStorage.getItem(THEME_KEY)||'dark'); }
+function setTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  ['themeKnob','themeKnob2'].forEach(id=>{ const e=$(id); if(e) e.textContent=t==='dark'?'🌙':'☀️'; });
+  localStorage.setItem(THEME_KEY,t);
+}
+function toggleTheme(){ const c=document.documentElement.getAttribute('data-theme'); setTheme(c==='dark'?'light':'dark'); }
+initTheme();
+
+/* ── AUTH ── */
+function doLogin(){
+  const em=$('loginEmail').value.trim(), pw=$('loginPass').value.trim();
+  if(em==='admin'&&pw==='admin') { user={name:'Admin',email:'admin@mbsi.uz',plan:'premium',isAdmin:true}; enterApp(); }
+  else if(em&&pw.length>=4) { user={name:em.split('@')[0]||em,email:em,plan:'free',isAdmin:false}; enterApp(); }
+  else { const e=$('loginErr'); e.style.display='block'; setTimeout(()=>e.style.display='none',3000); }
+}
+function googleLogin(){ user={name:'Google User',email:'user@gmail.com',plan:'free',isAdmin:false}; enterApp(); }
+function doRegister(){
+  const name=$('regName').value.trim(), email=$('regEmail').value.trim(), pass=$('regPass').value.trim();
+  if(name&&email&&pass.length>=8){ user={name,email,plan:'free',isAdmin:false}; enterApp(); }
+  else showToast('❌ Barcha maydonlarni to\'ldiring (parol ≥ 8 belgi)');
+}
+function enterApp(){
+  upd('userNm',user.name); $('userAv').textContent=user.name[0].toUpperCase();
+  if(user.plan==='premium'){
+    $('premBadge').style.display='inline';
+    ['mylibBtn','actBtn','mobMylibBtn','mobActBtn'].forEach(id=>{ const e=$(id); if(e) e.style.display='inline-block'; });
+  }
+  if(user.isAdmin){
+    $('adminBtn').style.display='inline-block';
+    const m=$('mobAdminBtn'); if(m) m.style.display='inline-block';
+  }
+  showScreen('appScreen');
+  renderAll();
+  renderStreak();
+  renderAchievements();
+  showToast('🎉 Xush kelibsiz, '+user.name+'!');
+}
+function doLogout(){
+  closeAudio(); stopAllAmb();
+  user=null;
+  ['premBadge','mylibBtn','actBtn','adminBtn','mobMylibBtn','mobActBtn','mobAdminBtn'].forEach(id=>{ const e=$(id); if(e) e.style.display='none'; });
+  showScreen('loginScreen');
+}
+function showLogin(){ showScreen('loginScreen'); }
+function showReg(){ showScreen('registerScreen'); }
+
+/* ── MOBILE NAV ── */
+function toggleMobileNav(){
+  const nav=$('mobileNav'), btn=$('hamburger');
+  const isOpen=nav.classList.toggle('open');
+  btn.classList.toggle('open',isOpen);
+}
+function mobileNavTo(el,page){ toggleMobileNav(); navTo(null,page); }
+function mobileOpenFocus(){ toggleMobileNav(); openFocus(); }
+
+/* ── SCREENS/PAGES ── */
+function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active'); }
+function goPage(id){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); $(id+'Page').classList.add('active'); }
+function navTo(el,page){
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('on'));
+  if(el) el.classList.add('on');
+  goPage(page);
+  if(page==='books') renderGrid('allGrid',data);
+  if(page==='admin') { renderAdmBooks(); renderTopBks(); }
+  if(page==='mylib') renderMyLib();
+  if(page==='activity') renderActivity();
+  // Close mobile nav if open
+  $('mobileNav').classList.remove('open');
+  $('hamburger').classList.remove('open');
+}
+
+/* ── RENDER ── */
+function renderAll(){
+  const sorted=[...data].sort((a,b)=>b.views-a.views);
+  renderGrid('homeGrid',sorted.slice(0,6));
+  renderGrid('newGrid',data.filter(b=>b.isNew).slice(0,4));
+  renderGrid('allGrid',data);
+  upd('searchCount',data.length+' ta kitob');
+}
+function renderGrid(id,list){
+  const el=$(id); if(!el) return;
+  el.innerHTML=list.map(b=>`
+    <div class="book-card" onclick="openModal(${b.id})">
+      ${b.isNew?'<div class="bk-new">YANGI</div>':''}
+      ${b.plan==='premium'?'<div class="bk-prem">PREMIUM</div>':''}
+      <div class="bk-cover ${b.cv}">
+        <div class="ic">${b.ic}</div>
+        <div class="ct">${b.title}</div>
+      </div>
+      <div class="bk-info">
+        <div class="bk-title">${b.title}</div>
+        <div class="bk-author">${b.author}</div>
+        <div class="bk-foot">
+          <span class="bk-views">👁 ${fmt(b.views)}</span>
+          ${b.plan==='premium'?'<span class="bk-lock">🔒 PREMIUM</span>':''}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function renderMyLib(){
+  const reading=[...data].filter(b=>readingBooks.has(b.id));
+  const saved=[...data].filter(b=>savedBooks.has(b.id));
+  const make=(b,pct)=>`
+    <div class="mylib-card" onclick="openModal(${b.id})">
+      ${b.isNew?'<div class="bk-new">YANGI</div>':''}
+      <div class="bk-cover ${b.cv}"><div class="ic">${b.ic}</div><div class="ct">${b.title}</div></div>
+      <div class="bk-info">
+        <div class="bk-title">${b.title}</div>
+        <div class="bk-author">${b.author}</div>
+        ${pct!==undefined?`<div class="bk-foot"><span class="bk-views">📖 ${pct}% o'qilgan</span><span class="mylib-perc">${pct}%</span></div>`:''}
+      </div>
+      ${pct!==undefined?`<div class="mylib-prog" style="width:${pct}%"></div>`:''}
+    </div>`;
+  const rg=$('mylibGrid'), sg=$('savedGrid');
+  if(rg) rg.innerHTML=reading.length?reading.map(b=>make(b,readingBooks.get(b.id)||12)).join(''):'<p style="color:var(--text3);padding:16px 0">Hali o\'qilmagan kitoblar yo\'q</p>';
+  if(sg) sg.innerHTML=saved.length?saved.map(b=>make(b)).join(''):'<p style="color:var(--text3);padding:16px 0">Saqlangan kitoblar yo\'q</p>';
+}
+
+function renderActivity(){ renderStreak(); renderAchievements(); }
+
+function renderStreak(){
+  const g=$('streakGrid'); if(!g) return;
+  const lvls=[0,0,0,1,0,2,0,1,3,0,2,1,0,0,3,4,3,2,1,0,2,3,4,4,3,1,0,1,2,3,4,4,3,4,2,1,0,2,3,4,4,3,2,4,4,3,2,1,3,4,4,4,3,2,1,0,1,2,3,3,4,4,3,2,3,4,4,3,2,1,2,3,4,4,3,4,4,3,2,1,2,3,4,4];
+  g.innerHTML=lvls.map(l=>`<div class="streak-day r${l}"></div>`).join('');
+}
+
+function renderAchievements(){
+  const g=$('achGrid'); if(!g) return;
+  const achs=[
+    {ic:'🔥',name:'23 kun streak',done:true},{ic:'📚',name:'50 kitob',done:false},
+    {ic:'⏱',name:'100 soat',done:true},{ic:'🎯',name:'Focus pro',done:true},
+    {ic:'🏆',name:'Quiz chempion',done:false},{ic:'🌙',name:'Kechki qush',done:true},
+    {ic:'🌅',name:'Erta turuvchi',done:false},{ic:'💎',name:'Premium a\'zo',done:true},
+  ];
+  g.innerHTML=achs.map(a=>`
+    <div style="background:var(--surf2);border:1px solid ${a.done?'var(--borderG)':'var(--border)'};border-radius:13px;padding:14px;text-align:center;opacity:${a.done?'1':'.5'}">
+      <div style="font-size:26px;margin-bottom:7px">${a.ic}</div>
+      <div style="font-size:12.5px;font-weight:600;margin-bottom:3px">${a.name}</div>
+      ${a.done?'<div style="font-size:10px;color:var(--gold2);margin-top:4px;font-weight:700">✓ BAJARILDI</div>':''}
+    </div>`).join('');
+}
+
+function filterBooks(q){
+  const f=data.filter(b=>b.title.toLowerCase().includes(q.toLowerCase())||b.author.toLowerCase().includes(q.toLowerCase()));
+  renderGrid('allGrid',f); upd('searchCount',f.length+' ta kitob');
+}
+function filterChip(el,type){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on')); el.classList.add('on');
+  const f=type==='all'?data:type==='free'?data.filter(b=>b.plan==='free'):type==='premium'?data.filter(b=>b.plan==='premium'):data.filter(b=>b.cat===type);
+  renderGrid('allGrid',f); upd('searchCount',f.length+' ta kitob');
+}
+
+/* ── MODAL ── */
+function openModal(id){
+  curBook=data.find(b=>b.id===id); if(!curBook) return;
+  curBook.views++;
+  upd('mTit',curBook.title);
+  upd('mAut','✍ '+curBook.author+' · '+curBook.year);
+  upd('mDesc',curBook.desc);
+  const cov=$('mCov');
+  cov.className='modal-cov '+curBook.cv;
+  cov.innerHTML=`<div style="text-align:center"><div style="font-size:40px;margin-bottom:8px">${curBook.ic}</div><div style="font-family:'Cormorant Garamond',serif;line-height:1.3">${curBook.title}</div></div>`;
+  $('mPills').innerHTML=`
+    <span class="mpill">${curBook.plan==='premium'?'👑 Premium':'✓ Bepul'}</span>
+    <span class="mpill">👁 ${fmt(curBook.views)}</span>
+    <span class="mpill">📄 ${curBook.pages||'?'} bet</span>
+    <span class="mpill">${catLbl(curBook.cat)}</span>`;
+  const locked=curBook.plan==='premium'&&user&&user.plan!=='premium';
+  const rb=$('mReadBtn'),ab=$('mAudioBtn'),qb=$('mQuizBtn'),sb=$('mSaveBtn');
+  if(locked){
+    rb.textContent='🔒 Premium kerak'; rb.onclick=()=>{closeModal();navTo(null,'pricing');};
+    ab.textContent='🔒 Audio'; ab.onclick=()=>{closeModal();navTo(null,'pricing');};
+    if(qb) qb.style.display='none';
+  } else {
+    rb.textContent='📖 O\'qishni boshlash'; rb.onclick=openRead;
+    ab.textContent='🎧 Tinglash'; ab.onclick=openAudio;
+    if(qb){ qb.style.display='inline-flex'; qb.onclick=openQuiz; }
+  }
+  if(sb){
+    const isSaved=savedBooks.has(curBook.id);
+    sb.textContent=isSaved?'🔖✓':'🔖';
+    sb.style.color=isSaved?'var(--gold2)':'';
+  }
+  if(!readingBooks.has(curBook.id)&&!locked) readingBooks.set(curBook.id,Math.floor(Math.random()*45)+5);
+  $('bookModal').classList.add('open');
+}
+function closeModal(){ $('bookModal').classList.remove('open'); }
+function saveBook(){
+  if(!curBook) return;
+  if(savedBooks.has(curBook.id)){ savedBooks.delete(curBook.id); showToast('🔖 Saqlanganlardan olib tashlandi'); }
+  else { savedBooks.add(curBook.id); showToast('🔖 Mutolaaxonaga saqlandi'); }
+  openModal(curBook.id);
+}
+function toggleSave(){
+  if(!curBook) return; saveBook();
+  const btn=$('plBookmark');
+  if(btn){ btn.textContent=savedBooks.has(curBook.id)?'🔖✓':'🔖'; btn.classList.toggle('saved',savedBooks.has(curBook.id)); }
+}
+
+/* ── READING ── */
+function openRead(){
+  closeModal();
+  upd('readTitleSm',curBook.title); upd('readH1',curBook.title);
+  upd('readAuth',curBook.author+' · '+curBook.year);
+  upd('readP',curBook.desc+'\n\nBu qisqa namuna sahifa. '+curBook.author+' tomonidan yozilgan bu asarda o\'zbek adabiyotining eng yaxshi an\'analari o\'z aksini topgan. Kitobning to\'liq versiyasi PDF formatida mavjud bo\'lib, uni yuklab olib oflayn rejimda ham o\'qishingiz mumkin.');
+  showScreen('readScreen');
+}
+function closeRead(){ showScreen('appScreen'); }
+
+/* ── PRICING ── */
+function choosePlan(p){
+  if(!user) return;
+  if(p==='premium'){
+    user.plan='premium';
+    $('premBadge').style.display='inline';
+    ['mylibBtn','actBtn','mobMylibBtn','mobActBtn'].forEach(id=>{ const e=$(id); if(e) e.style.display='inline-block'; });
+    showToast('🎉 Premium rejaga o\'tdingiz!');
+  } else showToast('✓ Siz bepul rejadasisiz.');
+}
+
+/* ══════════════════════════════════════
+   NATURAL AUDIO ENGINE
+   — Sahnaga mos yumshoq tovushlar
+══════════════════════════════════════ */
+function ensureAudioCtx(){
+  if(!audioCtx||audioCtx.state==='closed'){
+    try {
+      audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+      masterGain=audioCtx.createGain();
+      masterGain.gain.value=muted?0:audioVol;
+      masterGain.connect(audioCtx.destination);
+    } catch(e){ audioCtx=null; }
+  }
+  if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume();
+}
+
+function openAudio(){
+  closeModal(); if(!curBook) return;
+  upd('plTitle',curBook.title); upd('plAuth',curBook.author);
+  $('plArt').textContent=curBook.ic;
+  const bm=$('plBookmark'); if(bm){ bm.textContent=savedBooks.has(curBook.id)?'🔖✓':'🔖'; bm.classList.toggle('saved',savedBooks.has(curBook.id)); }
+  $('player').classList.add('open');
+  initBookAudio();
+  showToast('🎧 "'+curBook.title+'" tinglanmoqda...');
+}
+
+function initBookAudio(){
+  stopBookAudio(); ensureAudioCtx();
+  simDur=480; simOff=0; simStart=0; isPlaying=false;
+  upd('plDur',fmtT(simDur)); updateProg(0);
+  startBookAudio();
+}
+
+function startBookAudio(){
+  if(isPlaying) return;
+  isPlaying=true; simStart=Date.now();
+  if(audioCtx){ try{ audioCtx.resume(); playNarrationTone(); }catch(e){} }
+  $('plPlay').textContent='⏸';
+  $('plViz').classList.remove('stopped');
+  bookLoop();
+}
+
+function pauseBookAudio(){
+  if(!isPlaying) return;
+  isPlaying=false;
+  simOff+=Math.min((Date.now()-simStart)/1000*playSpeed, simDur-simOff);
+  stopNarrationTone();
+  $('plPlay').textContent='▶';
+  $('plViz').classList.add('stopped');
+  if(rafId){ cancelAnimationFrame(rafId); rafId=null; }
+}
+
+function stopBookAudio(){
+  isPlaying=false; simOff=0; simStart=0;
+  stopNarrationTone();
+  $('plViz').classList.add('stopped');
+  if(rafId){ cancelAnimationFrame(rafId); rafId=null; }
+}
+
+function bookLoop(){
+  function loop(){
+    if(!isPlaying) return;
+    const el=simOff+(Date.now()-simStart)/1000*playSpeed;
+    const c=Math.min(el,simDur);
+    updateProg(c);
+    if(c>=simDur){ pauseBookAudio(); simOff=0; updateProg(0); return; }
+    rafId=requestAnimationFrame(loop);
+  }
+  rafId=requestAnimationFrame(loop);
+}
+
+function updateProg(s){
+  const p=simDur>0?s/simDur*100:0;
+  upd('plCurr',fmtT(s));
+  const sf=$('plSeekFill'), bf=$('plBarFill');
+  if(sf) sf.style.width=p+'%';
+  if(bf) bf.style.width=p+'%';
+}
+
+function togglePlay(){ isPlaying?pauseBookAudio():startBookAudio(); }
+function audioSkip(s){
+  const cur=isPlaying?simOff+(Date.now()-simStart)/1000*playSpeed:simOff;
+  simOff=Math.max(0,Math.min(simDur,cur+s));
+  if(isPlaying){ simStart=Date.now(); stopNarrationTone(); playNarrationTone(); }
+  updateProg(simOff);
+}
+function seekAudio(e,mode){
+  const bar=$(mode==='top'?'plSeek':'plBar');
+  const rect=bar.getBoundingClientRect();
+  const p=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
+  simOff=p*simDur;
+  if(isPlaying){ simStart=Date.now(); stopNarrationTone(); playNarrationTone(); }
+  updateProg(simOff);
+}
+function toggleMute(){
+  muted=!muted;
+  if(masterGain) masterGain.gain.value=muted?0:audioVol;
+  const ic=$('plVolIc'); if(ic) ic.textContent=muted?'🔇':'🔊';
+  const vf=$('plVolFill'); if(vf) vf.style.width=muted?'0%':(audioVol*100)+'%';
+}
+function setVolume(e){
+  const bar=$('plVolBar'), rect=bar.getBoundingClientRect();
+  audioVol=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
+  muted=false;
+  if(masterGain) masterGain.gain.value=audioVol;
+  const vf=$('plVolFill'); if(vf) vf.style.width=(audioVol*100)+'%';
+  const ic=$('plVolIc'); if(ic) ic.textContent=audioVol<0.05?'🔇':audioVol<0.5?'🔉':'🔊';
+}
+function cycleSpeed(){
+  speedIdx=(speedIdx+1)%speeds.length; playSpeed=speeds[speedIdx];
+  const btn=$('plSpeedBtn'); if(btn) btn.textContent=playSpeed+'×';
+  if(isPlaying){ simOff+=(Date.now()-simStart)/1000*(speeds[speedIdx===0?speeds.length-1:speedIdx-1]||1); simStart=Date.now(); }
+  showToast('▶ Tezlik: '+playSpeed+'×');
+}
+function closeAudio(){
+  pauseBookAudio(); stopBookAudio();
+  $('player').classList.remove('open');
+}
+
+/* 
+  TABIYIY OVOZ GENERATORI — Kitob o'qilishini simulyatsiya qiladi
+  Yumshoq, xonaning akustikasiga o'xshash tovush: 
+  past chastotali dron + yumshoq modulyatsiya + havo shovqini
+*/
+function playNarrationTone(){
+  ensureAudioCtx(); if(!audioCtx||!masterGain) return;
+  stopNarrationTone();
+  const now=audioCtx.currentTime;
+
+  // 1. Yumshoq dron (asosiy ton) — kitobxona atmosferasi
+  const droneFreqs=[55, 82.4, 110, 164.8];
+  const droneVols=[0.04, 0.025, 0.018, 0.01];
+  droneFreqs.forEach((f,i)=>{
+    try{
+      const o=audioCtx.createOscillator();
+      const g=audioCtx.createGain();
+      // Detune — chuqur, tabiyiy ovoz
+      const detune=audioCtx.createOscillator();
+      const detuneG=audioCtx.createGain();
+      detuneG.gain.value=0.3;
+      detune.frequency.value=0.08+i*0.04;
+      detune.type='sine';
+
+      o.type='triangle'; // Yumshoqroq, sine'ga nisbatan
+      o.frequency.value=f;
+      // Vibrato — jonli hiss
+      const vibLfo=audioCtx.createOscillator();
+      const vibG=audioCtx.createGain();
+      vibLfo.frequency.value=4.5+Math.random()*0.5;
+      vibG.gain.value=0.4;
+      vibLfo.connect(vibG); vibG.connect(o.frequency);
+      vibLfo.start(now);
+
+      g.gain.setValueAtTime(0,now);
+      g.gain.linearRampToValueAtTime(droneVols[i],now+2.5);
+      // Yumshoq LFO amplituda — naf​as olayotgandek
+      const ampLfo=audioCtx.createOscillator();
+      const ampG=audioCtx.createGain();
+      ampLfo.frequency.value=0.12+i*0.03;
+      ampG.gain.value=droneVols[i]*0.3;
+      ampLfo.connect(ampG); ampG.connect(g.gain);
+      ampLfo.start(now);
+
+      o.connect(g); g.connect(masterGain);
+      detune.connect(detuneG); detuneG.connect(o.frequency);
+      detune.start(now); o.start(now);
+      bookTones.push(o,g,vibLfo,vibG,ampLfo,ampG,detune,detuneG);
+    }catch(e){}
+  });
+
+  // 2. Havo shovqini (xona akustikasi) — juda past
+  try{
+    const sr=audioCtx.sampleRate;
+    const bufLen=sr*3;
+    const noiseBuf=audioCtx.createBuffer(1,bufLen,sr);
+    const nd=noiseBuf.getChannelData(0);
+    // Pink noise algororitmi
+    let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+    for(let i=0;i<bufLen;i++){
+      const wh=Math.random()*2-1;
+      b0=.99886*b0+wh*.0555179; b1=.99332*b1+wh*.0750759;
+      b2=.969*b2+wh*.153852; b3=.8665*b3+wh*.3104856;
+      b4=.55*b4+wh*.5329522; b5=-.7616*b5-wh*.016898;
+      nd[i]=(b0+b1+b2+b3+b4+b5+b6+wh*.5362)*0.11; b6=wh*.115926;
+    }
+    const ns=audioCtx.createBufferSource();
+    ns.buffer=noiseBuf; ns.loop=true;
+    const lp=audioCtx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=200;
+    const ng=audioCtx.createGain(); ng.gain.setValueAtTime(0,now); ng.gain.linearRampToValueAtTime(0.015,now+3);
+    ns.connect(lp); lp.connect(ng); ng.connect(masterGain); ns.start(now);
+    bookTones.push(ns,lp,ng);
+  }catch(e){}
+
+  // 3. Konvolvyutsiya reverb simulyatsiyasi (qisqa echo)
+  try{
+    const sr=audioCtx.sampleRate;
+    const revBuf=audioCtx.createBuffer(2,sr*1.5,sr);
+    for(let ch=0;ch<2;ch++){
+      const d=revBuf.getChannelData(ch);
+      for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+    }
+    const conv=audioCtx.createConvolver(); conv.buffer=revBuf;
+    const convG=audioCtx.createGain(); convG.gain.value=0.06;
+    // Asosiy tonni reverb orqali o'tkaz
+    droneFreqs.slice(0,2).forEach(f=>{
+      try{
+        const o2=audioCtx.createOscillator(); o2.type='sine'; o2.frequency.value=f*2.001;
+        const g2=audioCtx.createGain(); g2.gain.value=0.008;
+        o2.connect(g2); g2.connect(conv);
+        o2.start(now); bookTones.push(o2,g2);
+      }catch(e){}
+    });
+    conv.connect(convG); convG.connect(masterGain);
+    bookTones.push(conv,convG);
+  }catch(e){}
+}
+
+function stopNarrationTone(){
+  const t=audioCtx?audioCtx.currentTime+0.4:0;
+  bookTones.forEach(n=>{
+    try{
+      if(n.gain) n.gain.linearRampToValueAtTime?n.gain.linearRampToValueAtTime(0,t):null;
+      if(n.stop){ try{n.stop(t+0.05);}catch(e){} }
+    }catch(e){}
+  });
+  bookTones=[];
+}
+
+/* ══════════════════════════════════════
+   TABIYIY AMBIENT TOVUSH GENERATORI
+   — 6 ta professional ambient ovoz
+══════════════════════════════════════ */
+function ensureSharedCtx(){
+  if(!sharedAmbCtx||sharedAmbCtx.state==='closed'){
+    try{ sharedAmbCtx=new(window.AudioContext||window.webkitAudioContext)(); }catch(e){ sharedAmbCtx=null; }
+  }
+  if(sharedAmbCtx&&sharedAmbCtx.state==='suspended') sharedAmbCtx.resume();
+}
+
+/* Noise buffer yaratuvchi — uch tur */
+function makeNoiseBuf(ctx,type,dur=5){
+  const sr=ctx.sampleRate, len=sr*dur;
+  const buf=ctx.createBuffer(2,len,sr);
+  for(let ch=0;ch<2;ch++){
+    const d=buf.getChannelData(ch);
+    let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+    for(let i=0;i<len;i++){
+      const wh=Math.random()*2-1;
+      if(type==='white'){ d[i]=wh; }
+      else if(type==='pink'){
+        b0=.99886*b0+wh*.0555179; b1=.99332*b1+wh*.0750759;
+        b2=.969*b2+wh*.153852; b3=.8665*b3+wh*.3104856;
+        b4=.55*b4+wh*.5329522; b5=-.7616*b5-wh*.016898;
+        d[i]=(b0+b1+b2+b3+b4+b5+b6+wh*.5362)*0.11; b6=wh*.115926;
+      } else { // brown
+        b0=(b0+.02*wh)/1.02; d[i]=b0*3.5;
+      }
+    }
+  }
+  return buf;
+}
+
+function buildAmbient(ctx,type,vol){
+  const masterG=ctx.createGain(); masterG.gain.value=vol; masterG.connect(ctx.destination);
+  const nodes=[masterG]; const now=ctx.currentTime;
+
+  if(type==='rain'){
+    // Yomg'ir: filtrlangan brown noise + tomchi effekti
+    const buf=makeNoiseBuf(ctx,'brown',5);
+    const src=ctx.createBufferSource(); src.buffer=buf; src.loop=true;
+    
+    // Ikkita filtr qatlam — natural yomg'ir
+    const hi=ctx.createBiquadFilter(); hi.type='highpass'; hi.frequency.value=600; hi.Q.value=0.6;
+    const sh=ctx.createBiquadFilter(); sh.type='highshelf'; sh.frequency.value=3000; sh.gain.value=4;
+    const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=9000;
+    
+    src.connect(hi); hi.connect(sh); sh.connect(lp); lp.connect(masterG); src.start(now);
+    
+    // Mayda tomchilar (shimmer)
+    const buf2=makeNoiseBuf(ctx,'pink',3);
+    const src2=ctx.createBufferSource(); src2.buffer=buf2; src2.loop=true;
+    const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=4000; bp.Q.value=3;
+    const g2=ctx.createGain(); g2.gain.value=0.4;
+    src2.connect(bp); bp.connect(g2); g2.connect(masterG); src2.start(now+0.1);
+    
+    // Goh-goh kuchayadi — shamolda yomg'ir
+    const lfoO=ctx.createOscillator(); lfoO.frequency.value=0.06; lfoO.type='sine';
+    const lfoG=ctx.createGain(); lfoG.gain.value=0.15;
+    lfoO.connect(lfoG); lfoG.connect(masterG.gain); lfoO.start(now);
+    
+    nodes.push(src,hi,sh,lp,src2,bp,g2,lfoO,lfoG);
+
+  } else if(type==='forest'){
+    // O'rmon: past pink noise + qushlar chirillashi
+    const buf=makeNoiseBuf(ctx,'pink',6);
+    const src=ctx.createBufferSource(); src.buffer=buf; src.loop=true;
+    const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=800; bp.Q.value=0.25;
+    const g=ctx.createGain(); g.gain.value=0.5;
+    src.connect(bp); bp.connect(g); g.connect(masterGain||masterG);
+    g.connect(masterG); src.start(now);
+    
+    // Shabada (havo)
+    const buf2=makeNoiseBuf(ctx,'pink',4);
+    const src2=ctx.createBufferSource(); src2.buffer=buf2; src2.loop=true;
+    const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=300;
+    const g2=ctx.createGain(); g2.gain.value=0.3;
+    const lfo=ctx.createOscillator(); lfo.frequency.value=0.08; lfo.type='sine';
+    const lfog=ctx.createGain(); lfog.gain.value=0.15;
+    lfo.connect(lfog); lfog.connect(g2.gain);
+    src2.connect(lp); lp.connect(g2); g2.connect(masterG); src2.start(now+0.2);
+    lfo.start(now);
+    
+    // Qushlar — farqli pitch
+    [[2600,0.8],[3200,2.3],[2100,4.1]].forEach(([f,delay])=>{
+      const osc=ctx.createOscillator(); const og=ctx.createGain();
+      osc.frequency.value=f; osc.type='sine';
+      og.gain.value=0;
+      // Davranli chirillash
+      const intv=setInterval(()=>{
+        if(!ctx||ctx.state==='closed'){clearInterval(intv);return;}
+        const t=ctx.currentTime;
+        og.gain.setValueAtTime(0,t); og.gain.linearRampToValueAtTime(0.025,t+.06);
+        og.gain.linearRampToValueAtTime(0.012,t+.12); og.gain.linearRampToValueAtTime(0.025,t+.18);
+        og.gain.linearRampToValueAtTime(0,t+.28);
+      },2500+delay*800);
+      osc.connect(og); og.connect(masterG); osc.start(now+delay);
+      nodes.push(osc,og); // interval ni to'xtatish uchun...
+    });
+    nodes.push(src,bp,g,src2,lp,g2,lfo,lfog);
+
+  } else if(type==='ocean'){
+    // Dengiz: LFO modulyatsiyalangan brown noise — to'lqinlar
+    const buf=makeNoiseBuf(ctx,'brown',6);
+    const src=ctx.createBufferSource(); src.buffer=buf; src.loop=true;
+    
+    // Asosiy to'lqin filtri
+    const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=500;
+    const lp2=ctx.createBiquadFilter(); lp2.type='lowpass'; lp2.frequency.value=800;
+    
+    // LFO — to'lqin ritmi (har ~6 soniya)
+    const lfo=ctx.createOscillator(); lfo.frequency.value=0.14; lfo.type='sine';
+    const lfoG=ctx.createGain(); lfoG.gain.value=250;
+    const lfo2=ctx.createOscillator(); lfo2.frequency.value=0.07; lfo2.type='sine';
+    const lfoG2=ctx.createGain(); lfoG2.gain.value=100;
+    lfo.connect(lfoG); lfoG.connect(lp.frequency);
+    lfo2.connect(lfoG2); lfoG2.connect(lp2.frequency);
+    lfo.start(now); lfo2.start(now);
+    
+    // Amplituda LFO — to'lqin balandligi
+    const ampLfo=ctx.createOscillator(); ampLfo.frequency.value=0.12; ampLfo.type='sine';
+    const ampG=ctx.createGain(); ampG.gain.value=0.25;
+    ampLfo.connect(ampG); ampG.connect(masterG.gain); ampLfo.start(now);
+    
+    src.connect(lp); lp.connect(lp2); lp2.connect(masterG); src.start(now);
+    
+    // Sifp ko'pik (shimmer)
+    const buf2=makeNoiseBuf(ctx,'white',3);
+    const src2=ctx.createBufferSource(); src2.buffer=buf2; src2.loop=true;
+    const hpf=ctx.createBiquadFilter(); hpf.type='highpass'; hpf.frequency.value=5000;
+    const g2=ctx.createGain(); g2.gain.value=0.08;
+    src2.connect(hpf); hpf.connect(g2); g2.connect(masterG); src2.start(now+0.3);
+    
+    nodes.push(src,lp,lp2,lfo,lfoG,lfo2,lfoG2,ampLfo,ampG,src2,hpf,g2);
+
+  } else if(type==='cafe'){
+    // Kafé: o'rta darajali shovqin + idish tovushi
+    const buf=makeNoiseBuf(ctx,'pink',5);
+    const src=ctx.createBufferSource(); src.buffer=buf; src.loop=true;
+    const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=600; bp.Q.value=0.5;
+    const g=ctx.createGain(); g.gain.value=0.55;
+    src.connect(bp); bp.connect(g); g.connect(masterG); src.start(now);
+    
+    // Inson ovozlari simulyatsiyasi
+    const buf2=makeNoiseBuf(ctx,'pink',4);
+    const src2=ctx.createBufferSource(); src2.buffer=buf2; src2.loop=true;
+    const bp2=ctx.createBiquadFilter(); bp2.type='bandpass'; bp2.frequency.value=300; bp2.Q.value=2;
+    const g2=ctx.createGain(); g2.gain.value=0.3;
+    const lfo=ctx.createOscillator(); lfo.frequency.value=0.4; lfo.type='sine';
+    const lfoG=ctx.createGain(); lfoG.gain.value=0.15;
+    lfo.connect(lfoG); lfoG.connect(g2.gain); lfo.start(now);
+    src2.connect(bp2); bp2.connect(g2); g2.connect(masterG); src2.start(now+0.1);
+    
+    // Idish-tovoq ("kling!")
+    const oscK=ctx.createOscillator(); const gK=ctx.createGain();
+    oscK.frequency.value=1400; oscK.type='triangle';
+    gK.gain.value=0;
+    oscK.connect(gK); gK.connect(masterG); oscK.start(now);
+    const kIntv=setInterval(()=>{
+      if(!ctx||ctx.state==='closed'){clearInterval(kIntv);return;}
+      const t=ctx.currentTime; const jitter=Math.random()*800+600;
+      oscK.frequency.setValueAtTime(jitter+1000,t);
+      gK.gain.setValueAtTime(0,t); gK.gain.linearRampToValueAtTime(0.02,t+.02);
+      gK.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
+    },1800+Math.random()*1200);
+    nodes.push(src,bp,g,src2,bp2,g2,lfo,lfoG,oscK,gK);
+
+  } else if(type==='fire'){
+    // Olov: modulyatsiyalangan past chastotali shovqin
+    const buf=makeNoiseBuf(ctx,'brown',4);
+    const src=ctx.createBufferSource(); src.buffer=buf; src.loop=true;
+    
+    // Olov filtri
+    const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=400;
+    const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=80;
+    
+    // Titrash LFO — yorqin olov
+    const lfo=ctx.createOscillator(); lfo.frequency.value=8; lfo.type='sawtooth';
+    const lfoG=ctx.createGain(); lfoG.gain.value=60;
+    lfo.connect(lfoG); lfoG.connect(lp.frequency); lfo.start(now);
+    
+    // Slow amplitude — olov to'lqini
+    const ampLfo=ctx.createOscillator(); ampLfo.frequency.value=0.3; ampLfo.type='sine';
+    const ampG=ctx.createGain(); ampG.gain.value=0.2;
+    ampLfo.connect(ampG); ampG.connect(masterG.gain); ampLfo.start(now);
+    
+    src.connect(hp); hp.connect(lp); lp.connect(masterG); src.start(now);
+    
+    // Qarsillash (crackle)
+    const buf2=makeNoiseBuf(ctx,'white',2);
+    const src2=ctx.createBufferSource(); src2.buffer=buf2; src2.loop=true;
+    const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=2000; bp.Q.value=4;
+    const g2=ctx.createGain(); g2.gain.value=0.06;
+    // Qarsillash LFO
+    const cLfo=ctx.createOscillator(); cLfo.frequency.value=12; cLfo.type='sawtooth';
+    const cG=ctx.createGain(); cG.gain.value=0.04;
+    cLfo.connect(cG); cG.connect(g2.gain); cLfo.start(now);
+    src2.connect(bp); bp.connect(g2); g2.connect(masterG); src2.start(now+0.05);
+    nodes.push(src,lp,hp,lfo,lfoG,ampLfo,ampG,src2,bp,g2,cLfo,cG);
+
+  } else if(type==='white'){
+    // Oq shovqin — yumshoqlashtirilgan
+    const buf=makeNoiseBuf(ctx,'pink',5);
+    const src=ctx.createBufferSource(); src.buffer=buf; src.loop=true;
+    const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=3500;
+    const g=ctx.createGain(); g.gain.value=0.9;
+    src.connect(lp); lp.connect(g); g.connect(masterG); src.start(now);
+    nodes.push(src,lp,g);
+  }
+
+  return {nodes,masterG};
+}
+
+function stopAmbNodes(nodes){
+  const t=sharedAmbCtx?sharedAmbCtx.currentTime+0.5:0;
+  if(nodes&&nodes.masterG){ try{ nodes.masterG.gain.linearRampToValueAtTime(0,t); setTimeout(()=>{ nodes.nodes.forEach(n=>{ try{if(n.stop) n.stop(); if(n.disconnect) n.disconnect();}catch(e){} }); },600); }catch(e){} }
+}
+
+function toggleAmb(el,type){
+  el.classList.toggle('on');
+  if(el.classList.contains('on')){
+    ensureSharedCtx(); if(!sharedAmbCtx) return;
+    try{ ambSounds[type]=buildAmbient(sharedAmbCtx,type,0.38); }catch(e){ console.error(e); }
+  } else {
+    if(ambSounds[type]){ stopAmbNodes(ambSounds[type]); delete ambSounds[type]; }
+  }
+}
+
+function toggleFocusAmb(el,type){
+  el.classList.toggle('on');
+  // Sync player pill
+  const pp=document.querySelector(`.amb-pill[onclick*="'${type}'"]`);
+  if(el.classList.contains('on')){
+    ensureSharedCtx(); if(!sharedAmbCtx) return;
+    try{ focusAmbs[type]=buildAmbient(sharedAmbCtx,type,0.42); }catch(e){}
+    if(pp) pp.classList.add('on');
+  } else {
+    if(focusAmbs[type]){ stopAmbNodes(focusAmbs[type]); delete focusAmbs[type]; }
+    if(pp) pp.classList.remove('on');
+  }
+}
+
+function stopAllAmb(){
+  Object.keys(ambSounds).forEach(k=>{ if(ambSounds[k]){ stopAmbNodes(ambSounds[k]); delete ambSounds[k]; } });
+  Object.keys(focusAmbs).forEach(k=>{ if(focusAmbs[k]){ stopAmbNodes(focusAmbs[k]); delete focusAmbs[k]; } });
+}
+
+/* ══════════════════════════════════════
+   FOCUS ENGINE
+══════════════════════════════════════ */
+function openFocus(){
+  if(user&&user.plan!=='premium'){ showToast('🔒 Focus rejim faqat Premium foydalanuvchilar uchun'); return; }
+  $('focusOverlay').classList.add('open');
+  drawFocusRing(0);
+}
+function closeFocus(){ $('focusOverlay').classList.remove('open'); }
+function setFocusTime(mins,el){
+  document.querySelectorAll('.focus-preset').forEach(b=>b.classList.remove('on')); el.classList.add('on');
+  focusTotalSecs=mins*60; focusRemain=focusTotalSecs;
+  focusRunning=false; clearInterval(focusInterval); focusInterval=null;
+  $('focusStartBtn').textContent='▶ Boshlash';
+  upd('focusDisp',fmtT(focusRemain)); upd('focusSub','Tayyor');
+  drawFocusRing(0);
+}
+function toggleFocus(){
+  if(focusRunning){
+    focusRunning=false; clearInterval(focusInterval); focusInterval=null;
+    $('focusStartBtn').textContent='▶ Davom ettirish'; upd('focusSub','Pauza');
+  } else {
+    if(focusRemain<=0){ resetFocus(); return; }
+    focusRunning=true; $('focusStartBtn').textContent='⏸ Pauza'; upd('focusSub','Fokus vaqti...');
+    focusInterval=setInterval(()=>{
+      focusRemain--;
+      upd('focusDisp',fmtT(focusRemain));
+      drawFocusRing(1-focusRemain/focusTotalSecs);
+      if(focusRemain<=0){
+        clearInterval(focusInterval); focusInterval=null; focusRunning=false;
+        $('focusStartBtn').textContent='▶ Boshlash'; upd('focusSub','✅ Bajarildi!');
+        focusSessions=Math.min(focusSessions+1,4); updateFocusDots();
+        playChime(); showToast('🎉 Fokus sessiyasi tugadi! Ajoyib!');
+      }
+    },1000);
+  }
+}
+function resetFocus(){
+  focusRunning=false; clearInterval(focusInterval); focusInterval=null;
+  focusRemain=focusTotalSecs;
+  $('focusStartBtn').textContent='▶ Boshlash';
+  upd('focusDisp',fmtT(focusRemain)); upd('focusSub','Tayyor');
+  drawFocusRing(0);
+}
+function updateFocusDots(){ for(let i=0;i<4;i++){ const d=$('fd'+i); if(d) d.classList.toggle('done',i<focusSessions); } }
+function drawFocusRing(prog){
+  const canvas=$('focusCanvas'); if(!canvas) return;
+  const ctx=canvas.getContext('2d'); const W=canvas.width,H=canvas.height,cx=W/2,cy=H/2,r=W/2-8;
+  ctx.clearRect(0,0,W,H);
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.strokeStyle='rgba(255,255,255,0.055)'; ctx.lineWidth=8; ctx.stroke();
+  if(prog>0){
+    ctx.shadowColor='rgba(197,148,62,0.6)'; ctx.shadowBlur=14;
+    const grad=ctx.createLinearGradient(0,0,W,H);
+    grad.addColorStop(0,'#e2ad68'); grad.addColorStop(.5,'#c5943e'); grad.addColorStop(1,'#9a6e28');
+    ctx.beginPath(); ctx.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+prog*Math.PI*2);
+    ctx.strokeStyle=grad; ctx.lineWidth=8; ctx.lineCap='round'; ctx.stroke(); ctx.shadowBlur=0;
+  }
+}
+function playChime(){
+  ensureSharedCtx(); if(!sharedAmbCtx) return;
+  try{
+    const notes=[523,659,784,1047,1318];
+    notes.forEach((f,i)=>{
+      const o=sharedAmbCtx.createOscillator(); const g=sharedAmbCtx.createGain();
+      o.type='sine'; o.frequency.value=f;
+      const t=sharedAmbCtx.currentTime+i*0.16;
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.14,t+.04);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.8);
+      o.connect(g); g.connect(sharedAmbCtx.destination); o.start(t); o.stop(t+0.85);
+    });
+  }catch(e){}
+}
+
+/* ══════════════════════════════════════
+   QUIZ ENGINE
+══════════════════════════════════════ */
+function openQuiz(){
+  closeModal(); if(!curBook) return;
+  quizQs=(QUIZDATA[curBook.id]||QUIZDATA.default).slice();
+  quizIdx=0; quizScore=0;
+  upd('quizTitle','📝 Quiz');
+  upd('quizBook',curBook.title+' · '+curBook.author);
+  renderQuiz();
+  $('quizOverlay').classList.add('open');
+}
+function closeQuiz(){ $('quizOverlay').classList.remove('open'); }
+function renderQuiz(){
+  const body=$('quizBody'), prog=$('quizProg'); if(!body||!prog) return;
+  if(quizIdx>=quizQs.length){
+    prog.innerHTML='';
+    const pct=Math.round(quizScore/quizQs.length*100);
+    body.innerHTML=`
+      <div class="quiz-score">
+        <div class="quiz-score-n">${quizScore}/${quizQs.length}</div>
+        <div class="quiz-score-lbl">${pct>=80?'🏆 Ajoyib!':pct>=60?'👍 Yaxshi!':'📚 Yana o\'qing'} · ${pct}%</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:18px;justify-content:center">
+        <button class="mact-read" style="max-width:150px" onclick="openQuiz()">🔄 Qayta</button>
+        <button class="mact-audio" onclick="closeQuiz()">✓ Yopish</button>
+      </div>`;
+    return;
+  }
+  prog.innerHTML=quizQs.map((_,i)=>`<div class="quiz-dot ${i<quizIdx?'done':i===quizIdx?'curr':''}"></div>`).join('');
+  const q=quizQs[quizIdx];
+  body.innerHTML=`
+    <div class="quiz-q">${quizIdx+1}. ${q.q}</div>
+    <div class="quiz-opts">
+      ${q.opts.map((o,i)=>`<button class="quiz-opt" onclick="answerQuiz(${i},this)">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}
+    </div>`;
+}
+function answerQuiz(idx,btn){
+  const q=quizQs[quizIdx];
+  document.querySelectorAll('.quiz-opt').forEach(b=>b.style.pointerEvents='none');
+  document.querySelectorAll('.quiz-opt')[q.a].classList.add('correct');
+  if(idx!==q.a) btn.classList.add('wrong');
+  else quizScore++;
+  setTimeout(()=>{ quizIdx++; renderQuiz(); },900);
+}
+
+/* ── ADMIN ── */
+function admTab(el,tab){
+  document.querySelectorAll('.adm-btn').forEach(b=>b.classList.remove('on')); el.classList.add('on');
+  document.querySelectorAll('.adm-tab').forEach(t=>t.style.display='none');
+  $(tab+'Tab').style.display='block';
+  if(tab==='topBk') renderTopBks();
+  if(tab==='mngBk') renderAdmBooks();
+}
+function renderAdmBooks(){
+  const tb=$('admBkBody'); if(!tb) return;
+  tb.innerHTML=data.map(b=>`
+    <tr>
+      <td><div class="mini-cov ${b.cv}">${b.ic}</div></td>
+      <td style="font-weight:600">${b.title}</td>
+      <td style="color:var(--text2)">${b.author}</td>
+      <td style="color:var(--text3);font-family:'JetBrains Mono',monospace;font-size:12px">${b.year}</td>
+      <td>${b.plan==='premium'?'<span class="pill-prem">PREMIUM</span>':'<span class="pill-free">BEPUL</span>'}</td>
+      <td style="color:var(--text2);font-family:'JetBrains Mono',monospace;font-size:12px">👁 ${fmt(b.views)}</td>
+      <td><button class="del-btn" onclick="delBook(${b.id})">🗑</button></td>
+    </tr>`).join('');
+  upd('admBkCnt',data.length);
+}
+function renderTopBks(){
+  const s=[...data].sort((a,b)=>b.views-a.views).slice(0,10);
+  const el=$('topBkCon'); if(!el) return;
+  el.innerHTML=s.map((b,i)=>`
+    <div class="top-bk">
+      <div class="rnk ${i===0?'rnk-1':i===1?'rnk-2':i===2?'rnk-3':''}">#${i+1}</div>
+      <div class="rnk-cv ${b.cv}">${b.ic}</div>
+      <div class="rnk-info"><div class="rnk-ttl">${b.title}</div><div class="rnk-auth">${b.author}</div></div>
+      <div class="rnk-views">👁 ${fmt(b.views)}</div>
+    </div>`).join('');
+}
+function delBook(id){ data=data.filter(b=>b.id!==id); renderAdmBooks(); renderAll(); showToast('🗑 Kitob o\'chirildi'); }
+function addBook(){
+  const t=$('bkTitle').value.trim(), a=$('bkAuthor').value.trim();
+  if(!t||!a){ showToast('❌ Nom va muallif majburiy!'); return; }
+  const cvs=['cv1','cv2','cv3','cv4','cv5','cv6','cv7','cv8','cv9','cv10'];
+  const ics=['📖','📜','🔬','⚔️','🌹','🏛️','🌙','💡','🎭','💎'];
+  data.unshift({
+    id:Date.now(), title:t, author:a,
+    year:parseInt($('bkYear').value)||new Date().getFullYear(),
+    plan:$('bkPlan').value, cat:$('bkCat').value,
+    pages:parseInt($('bkPages').value)||null,
+    desc:$('bkDesc').value.trim()||'Tavsif qo\'shilmagan.',
+    views:0, isNew:true,
+    cv:cvs[data.length%10], ic:ics[data.length%10]
+  });
+  renderAll(); clearForm(); upd('admBkCnt',data.length);
+  showToast('✅ "'+t+'" muvaffaqiyatli qo\'shildi!');
+}
+function clearForm(){
+  ['bkTitle','bkAuthor','bkYear','bkDesc','bkPages'].forEach(id=>{ const e=$(id); if(e) e.value=''; });
+  $('bkPlan').value='free'; $('bkCat').value='fiction';
+  $('coverPrev').style.display='none'; $('pdfReady').style.display='none';
+}
+function prevCover(input){
+  if(input.files&&input.files[0]){
+    const r=new FileReader();
+    r.onload=e=>{ $('coverPrevImg').src=e.target.result; $('coverPrevInfo').textContent=input.files[0].name; $('coverPrev').style.display='flex'; };
+    r.readAsDataURL(input.files[0]);
+  }
+}
+function setPdf(input){
+  if(input.files&&input.files[0]){ const el=$('pdfReady'); el.textContent='✓ '+input.files[0].name; el.style.display='block'; }
+}
+
+/* ── TOAST ── */
+function showToast(msg){
+  const t=$('toast'); $('toastMsg').textContent=msg; t.classList.add('show');
+  const b=$('toastBar'); b.style.animation='none'; void b.offsetWidth; b.style.animation='';
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+/* ── KEYBOARD ── */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&$('loginScreen').classList.contains('active')) doLogin();
+  if(e.key==='Escape'){ closeModal(); closeQuiz(); }
+  if(e.key===' '&&$('player').classList.contains('open')&&!e.target.matches('input,textarea,button,select')){
+    e.preventDefault(); togglePlay();
+  }
+  if(e.key==='Escape'&&$('mobileNav').classList.contains('open')) toggleMobileNav();
+});
+
+$('bookModal').addEventListener('click',function(e){ if(e.target===this) closeModal(); });
+$('quizOverlay').addEventListener('click',function(e){ if(e.target===this) closeQuiz(); });
+</script>
+</body>
+</html>
